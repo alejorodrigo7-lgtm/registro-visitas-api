@@ -32,7 +32,7 @@ const AjustesScreen = ({ navigation }) => {
   const [motivoAjuste, setMotivoAjuste] = useState('');
   const [guardando, setGuardando] = useState(false);
 
-  // RevisiÃƒÂ³n
+  // Revision
   const [busquedaRev, setBusquedaRev] = useState('');
   const [filtroEstadoRev, setFiltroEstadoRev] = useState('');
   const [ajustesRev, setAjustesRev] = useState([]);
@@ -43,15 +43,15 @@ const AjustesScreen = ({ navigation }) => {
   const [procesandoNota, setProcesandoNota] = useState(false);
 
   const tabs = [
-    { key: 'subir', label: 'Ã°Å¸â€œÂ¤ Subir', visible: true },
-    { key: 'subidos', label: 'Ã°Å¸â€œâ€¹ Subidos', visible: true },
-    { key: 'denegados', label: 'Ã¢ÂÅ’ Denegados', visible: true },
-    { key: 'revision', label: 'Ã°Å¸â€Â RevisiÃƒÂ³n', visible: true },
-    { key: 'aprobar', label: 'Ã¢Å“â€¦ Aprobar', visible: esAdminOJefe },
+    { key: 'subir', label: 'Subir', visible: true },
+    { key: 'subidos', label: 'Subidos', visible: true },
+    { key: 'denegados', label: 'Denegados', visible: true },
+    { key: 'revision', label: 'Revision', visible: true },
+    { key: 'aprobar', label: 'Aprobar', visible: esAdminOJefe },
   ].filter(t => t.visible);
 
   // ============================
-  // Cargar datos segÃƒÂºn tab
+  // Cargar datos segun tab
   // ============================
   const cargarLista = useCallback(async (estado) => {
     try {
@@ -159,7 +159,7 @@ const AjustesScreen = ({ navigation }) => {
         motivoAjuste: motivoAjuste.trim(),
         adminAsignadoId,
       });
-      Alert.alert('Ã¢Å“â€¦ Listo', 'Ajuste subido. El admin asignado recibirÃƒÂ¡ notificaciÃƒÂ³n.');
+      Alert.alert('Listo', 'Ajuste subido. El admin asignado recibira notificacion.');
       setBusquedaCliente(''); setCliente(null); setAdminAsignadoId(null);
       setValorAjuste(''); setMotivoAjuste('');
       setTab('subidos');
@@ -171,7 +171,7 @@ const AjustesScreen = ({ navigation }) => {
   };
 
   // ============================
-  // REVISIÃƒâ€œN
+  // REVISION
   // ============================
   const buscarRevision = async () => {
     try {
@@ -182,7 +182,7 @@ const AjustesScreen = ({ navigation }) => {
       });
       setAjustesRev(res.data.data || []);
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.message || 'Error en bÃƒÂºsqueda');
+      Alert.alert('Error', e.response?.data?.message || 'Error en busqueda');
     } finally {
       setBuscandoRev(false);
     }
@@ -205,7 +205,7 @@ const AjustesScreen = ({ navigation }) => {
         await ajustesService.denegar(modalNota.ajuste._id, modalNota.nota.trim());
       }
       setModalNota({ visible: false, tipo: null, ajuste: null, nota: '' });
-      Alert.alert('Ã¢Å“â€¦ Listo', `Ajuste ${modalNota.tipo === 'aprobar' ? 'aprobado' : 'denegado'}`);
+      Alert.alert('Listo', `Ajuste ${modalNota.tipo === 'aprobar' ? 'aprobado' : 'denegado'}`);
       cargarLista('SUBIDO');
     } catch (e) {
       Alert.alert('Error', e.response?.data?.message || 'No se pudo procesar');
@@ -230,13 +230,13 @@ const AjustesScreen = ({ navigation }) => {
       <Text style={styles.cardValor}>Valor: ${Number(item.valorAjuste).toLocaleString('es-CO')}</Text>
       <Text style={styles.cardMotivo}>Motivo: {item.motivoAjuste}</Text>
       <Text style={styles.cardMeta}>
-        Subido por: {item.creadoPor?.nombre || 'Ã¢â‚¬â€'} | Asignado a: {item.adminAsignado?.nombre || 'Ã¢â‚¬â€'}
+        Subido por: {item.creadoPor?.nombre || '-'} | Asignado a: {item.adminAsignado?.nombre || '-'}
       </Text>
       {item.estado === 'APROBADO' && (
-        <Text style={styles.cardNota}>Ã¢Å“â€¦ Nota: {item.notaAprobacion}</Text>
+        <Text style={styles.cardNota}>Aprobado - Nota: {item.notaAprobacion}</Text>
       )}
       {item.estado === 'DENEGADO' && (
-        <Text style={styles.cardNota}>Ã¢ÂÅ’ Nota: {item.notaDenegacion}</Text>
+        <Text style={styles.cardNota}>Denegado - Nota: {item.notaDenegacion}</Text>
       )}
       {item.revisadoPor?.nombre ? (
         <Text style={styles.cardMeta}>Revisado por: {item.revisadoPor.nombre}</Text>
@@ -274,7 +274,7 @@ const AjustesScreen = ({ navigation }) => {
       <Text style={styles.sectionTitle}>Buscar cliente</Text>
       <TextInput
         style={styles.input}
-        placeholder="Nombre, documento, barrio, telefono..."
+        placeholder="Buscar por nombre o documento"
         value={busquedaCliente}
         onChangeText={buscarClientes}
         autoCapitalize="none"
@@ -289,7 +289,7 @@ const AjustesScreen = ({ navigation }) => {
               onPress={() => seleccionarCliente(c)}
             >
               <Text style={styles.resultadoNombre}>{c.nombre}</Text>
-              <Text style={styles.resultadoInfo}>Doc: {c.codigo}{c.direccion ? ' | ' + c.direccion : ''}</Text>
+              <Text style={styles.resultadoInfo}>Doc: {c.codigo}</Text>
             </TouchableOpacity>
           ))}
         </View>
@@ -442,10 +442,10 @@ const AjustesScreen = ({ navigation }) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>
-              {modalNota.tipo === 'aprobar' ? 'Ã¢Å“â€¦ Aprobar ajuste' : 'Ã¢ÂÅ’ Denegar ajuste'}
+              {modalNota.tipo === 'aprobar' ? 'Aprobar ajuste' : 'Denegar ajuste'}
             </Text>
             <Text style={{ marginBottom: 10, color: '#555' }}>
-              {modalNota.ajuste?.cliente?.nombre} Ã¢â‚¬â€ ${Number(modalNota.ajuste?.valorAjuste || 0).toLocaleString('es-CO')}
+              {modalNota.ajuste?.cliente?.nombre} - ${Number(modalNota.ajuste?.valorAjuste || 0).toLocaleString('es-CO')}
             </Text>
             <TextInput
               style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
@@ -540,7 +540,7 @@ const styles = StyleSheet.create({
   modalCerrarText: { color: '#374151', fontWeight: '700' },
   resultadosBox: {
     backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db',
-    borderRadius: 8, marginTop: 6, maxHeight: 260, overflow: 'hidden',
+    borderRadius: 8, marginTop: 6, maxHeight: 260,
   },
   resultadoItem: {
     paddingVertical: 10, paddingHorizontal: 12,
