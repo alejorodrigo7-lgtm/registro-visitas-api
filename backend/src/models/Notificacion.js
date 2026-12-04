@@ -1,4 +1,4 @@
-const mongoose = require('mongoose');
+﻿const mongoose = require('mongoose');
 
 const notificacionSchema = new mongoose.Schema({
   titulo: {
@@ -11,7 +11,7 @@ const notificacionSchema = new mongoose.Schema({
   },
   tipo: {
     type: String,
-    enum: ['visita', 'servicio', 'transferencia', 'sistema', 'alerta_horario', 'SERVICIO', 'BODEGA', 'ALERTA', 'DESCONEXION', 'RECONEXION', 'ASISTENCIA', 'GENERAL', 'PRUEBA', 'RECIBO'],
+    enum: ['visita', 'servicio', 'transferencia', 'sistema', 'alerta_horario', 'SERVICIO', 'BODEGA', 'ALERTA', 'DESCONEXION', 'RECONEXION', 'ASISTENCIA', 'GENERAL', 'PRUEBA', 'RECIBO', 'AJUSTE'],
     required: true,
   },
   leida: {

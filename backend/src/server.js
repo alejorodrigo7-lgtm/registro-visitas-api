@@ -1,4 +1,4 @@
-require('dotenv').config();
+﻿require('dotenv').config();
 process.env.TZ = 'America/Guayaquil';
 
 const express = require('express');
@@ -8,10 +8,10 @@ const connectDB = require('./config/database');
 const { protect, authorize } = require('./middleware/auth');
 const User = require('./models/User');
 const bcrypt = require('bcryptjs');
-const helmet = require('helmet'); // ✅ NUEVO
+const helmet = require('helmet'); // âœ… NUEVO
 
 // ============================================
-// 📅 CIERRE AUTOMÁTICO DE CUADRES
+// ðŸ“… CIERRE AUTOMÃTICO DE CUADRES
 // ============================================
 const cierreAutomaticoService = require('./services/cierreAutomaticoService');
 
@@ -60,6 +60,7 @@ const monserrathRoutes = require('./routes/monserrathRoutes');
 const asistenciaRoutes = require('./routes/asistenciaRoutes');
 const pedirAusenciaRoutes = require('./routes/pedirAusenciaRoutes');
 const clienteRoutes = require('./routes/clienteRoutes');
+const ajusteRoutes = require('./routes/ajusteRoutes');
 const notificationRoutes = require('./routes/notificacionRoutes');
 const dashboardRoutes = require('./routes/dashboardRoutes');
 const desconexionRoutes = require('./routes/desconexionRoutes');
@@ -72,10 +73,10 @@ const ingresoOficinaRoutes = require('./routes/ingresoOficinaRoutes');
 const ingresoMensualRoutes = require('./routes/ingresoMensualRoutes');
 const reciboImpresionRoutes = require('./routes/reciboImpresionRoutes');
 
-// ✅ NUEVO: IMPORTAR RUTAS DE TICKETS
+// âœ… NUEVO: IMPORTAR RUTAS DE TICKETS
 const ticketRoutes = require('./routes/ticketRoutes');
 
-// ✅ NUEVO: IMPORTAR RUTAS DE EMAIL
+// âœ… NUEVO: IMPORTAR RUTAS DE EMAIL
 const emailRoutes = require('./routes/emailRoutes');
 
 // ============================================
@@ -100,7 +101,7 @@ console.log(`Host: ${mongoose.connection.host}`);
 // MIDDLEWARES
 // ============================================
 app.use(cors());
-app.use(helmet()); // ✅ NUEVO - Protege headers HTTP
+app.use(helmet()); // âœ… NUEVO - Protege headers HTTP
 app.set('trust proxy', 1);
 app.use(express.json({ limit: '50mb' }));
 app.use(express.urlencoded({ extended: true, limit: '50mb' }));
@@ -205,6 +206,7 @@ app.use('/api/monserrath', monserrathRoutes);
 app.use('/api/asistencia', asistenciaRoutes);
 app.use('/api/pedir-ausencia', pedirAusenciaRoutes);
 app.use('/api/clientes', clienteRoutes);
+app.use('/api/ajustes', ajusteRoutes);
 app.use('/api/notificaciones', notificationRoutes);
 app.use('/api/dashboard', dashboardRoutes);
 app.use('/api/desconexiones', desconexionRoutes);
@@ -217,10 +219,10 @@ app.use('/api/ingresos-oficinas', ingresoOficinaRoutes);
 app.use('/api/ingreso-mensual', ingresoMensualRoutes);
 app.use('/api/recibos-impresion', reciboImpresionRoutes);
 
-// ✅ NUEVO: RUTA DE TICKETS
+// âœ… NUEVO: RUTA DE TICKETS
 app.use('/api/tickets', ticketRoutes);
 
-// ✅ NUEVO: RUTA DE EMAIL
+// âœ… NUEVO: RUTA DE EMAIL
 app.use('/api/email', emailRoutes);
 
 // ============================================
@@ -357,18 +359,18 @@ app.use(notFoundHandler);
 app.use(errorHandler);
 
 // ============================================
-// 📅 INICIAR CIERRE AUTOMÁTICO DE CUADRES
+// ðŸ“… INICIAR CIERRE AUTOMÃTICO DE CUADRES
 // ============================================
 async function iniciarCierreAutomatico() {
   try {
-    console.log('🔄 [SERVER] Iniciando cierre automático de cuadres...');
+    console.log('ðŸ”„ [SERVER] Iniciando cierre automÃ¡tico de cuadres...');
     
     await cierreAutomaticoService.iniciarCierreAutomatico();
     cierreAutomaticoService.programarCierreDiario();
     
-    console.log('✅ [SERVER] Cierre automático configurado correctamente');
+    console.log('âœ… [SERVER] Cierre automÃ¡tico configurado correctamente');
   } catch (error) {
-    console.error('❌ [SERVER] Error al iniciar cierre automático:', error);
+    console.error('âŒ [SERVER] Error al iniciar cierre automÃ¡tico:', error);
   }
 }
 
@@ -384,8 +386,8 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   logger.info(`Hora actual: ${new Date().toLocaleString('es-ES', { timeZone: 'America/Guayaquil' })}`);
   logger.info(`Escuchando en todas las interfaces (0.0.0.0)`);
   
-  // 📋 Log de rutas disponibles
-  logger.info(`📋 RUTAS DISPONIBLES:`);
+  // ðŸ“‹ Log de rutas disponibles
+  logger.info(`ðŸ“‹ RUTAS DISPONIBLES:`);
   logger.info(`  /api/auth`);
   logger.info(`  /api/transferencias`);
   logger.info(`  /api/servicios`);
@@ -406,18 +408,18 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   logger.info(`  /api/sync`);
   logger.info(`  /api/solicitudes-recibo`);
   logger.info(`  /api/recuperacion`);
-  logger.info(`  ✅ /api/tickets (NUEVO)`);
-  logger.info(`  ✅ /api/email (NUEVO)`);
+  logger.info(`  âœ… /api/tickets (NUEVO)`);
+  logger.info(`  âœ… /api/email (NUEVO)`);
   logger.info(`  /api/upload`);
   
   // iniciarCierreAutomatico(); // DESACTIVADO: el cierre ahora es manual
 });
 
 // ============================================
-// MANEJO DE SEÑALES
+// MANEJO DE SEÃ‘ALES
 // ============================================
 const gracefulShutdown = (signal) => {
-  logger.info(`Recibida señal ${signal}, cerrando servidor...`);
+  logger.info(`Recibida seÃ±al ${signal}, cerrando servidor...`);
   server.close(() => {
     logger.info('Servidor cerrado correctamente');
     process.exit(0);
