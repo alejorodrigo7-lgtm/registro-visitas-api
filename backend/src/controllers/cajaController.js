@@ -1170,3 +1170,91 @@ exports.getResumenDia = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// ============================================
+// GET /api/caja/egresos-por-sector
+// Agrupa egresos por zona y motivo
+// ============================================
+exports.getEgresosPorSector = async (req, res) => {
+  try {
+    const { fechaInicio, fechaFin } = req.query;
+
+    if (!fechaInicio || !fechaFin) {
+      return res.status(400).json({
+        success: false,
+        message: 'fechaInicio y fechaFin son requeridos (YYYY-MM-DD)',
+      });
+    }
+
+    const cuadres = await CuadreCaja.find({
+      fecha: { $gte: fechaInicio, $lte: fechaFin },
+    }).lean();
+
+    const zonas = ['TOLA', 'CHILIBULO', 'MAGDALENA'];
+    const motivos = ['NOMINA', 'DEPOSITOS', 'GASTO OPERATIVO', 'SERVICIOS BASICOS', 'CARRY', 'MATERIAL', 'OTROS'];
+
+    const resultado = {};
+    zonas.forEach(z => {
+      resultado[z] = {
+        porMotivo: {},
+        totalEgresos: 0,
+        totalCount: 0,
+        totalCuadres: 0,
+      };
+    });
+
+    let granTotal = 0;
+    let granCount = 0;
+
+    cuadres.forEach(cuadre => {
+      const zona = cuadre.zona;
+      if (!resultado[zona]) return;
+
+      resultado[zona].totalCuadres++;
+
+      (cuadre.pagos || []).forEach(pago => {
+        const monto = Number(pago.monto) || 0;
+        const motivo = pago.motivoEgreso || 'SIN MOTIVO';
+
+        if (!resultado[zona].porMotivo[motivo]) {
+          resultado[zona].porMotivo[motivo] = { total: 0, count: 0 };
+        }
+        resultado[zona].porMotivo[motivo].total += monto;
+        resultado[zona].porMotivo[motivo].count++;
+        resultado[zona].totalEgresos += monto;
+        resultado[zona].totalCount++;
+        granTotal += monto;
+        granCount++;
+      });
+    });
+
+    // Ordenar motivos: primero los 7 oficiales (si tienen datos), luego SIN MOTIVO
+    Object.keys(resultado).forEach(z => {
+      const ordenados = {};
+      motivos.forEach(m => {
+        if (resultado[z].porMotivo[m]) ordenados[m] = resultado[z].porMotivo[m];
+      });
+      if (resultado[z].porMotivo['SIN MOTIVO']) {
+        ordenados['SIN MOTIVO'] = resultado[z].porMotivo['SIN MOTIVO'];
+      }
+      Object.keys(resultado[z].porMotivo).forEach(m => {
+        if (!ordenados[m]) ordenados[m] = resultado[z].porMotivo[m];
+      });
+      resultado[z].porMotivo = ordenados;
+    });
+
+    res.json({
+      success: true,
+      data: {
+        fechaInicio,
+        fechaFin,
+        zonas: resultado,
+        granTotal,
+        granCount,
+      },
+    });
+  } catch (error) {
+    console.error('Error en getEgresosPorSector:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

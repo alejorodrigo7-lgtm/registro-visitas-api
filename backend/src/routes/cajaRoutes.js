@@ -60,6 +60,9 @@ router.post('/cuadre/enviar-correo', authorize('Jefe', 'Admin'), cajaController.
 // Obtener resumen del día para las 3 zonas
 router.get('/resumen/:fecha', authorize('Jefe', 'Admin'), cajaController.getResumenDia);
 
+// Egresos agrupados por sector y motivo
+router.get('/egresos-por-sector', authorize('Jefe', 'Admin'), cajaController.getEgresosPorSector);
+
 // 🗑️ ELIMINAR CUADRE - SOLO ADMIN (pendiente de implementar)
 // router.delete('/cuadre/:id', authorize('Admin'), cajaController.eliminarCuadre);
 
