@@ -1,4 +1,4 @@
-﻿import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -107,7 +107,7 @@ import ReporteAusencias from './src/screens/ReporteAusencias';
 
 // Usuarios
 import CrearCliente from './src/screens/CrearCliente';
-import CambiarContraseÃ±a from './src/screens/CambiarContraseÃ±a';
+import CambiarContrasena from './src/screens/CambiarContrasena';
 
 // ============================================
 // ðŸ”Œ DESCONEXIONES/RECONEXIONES
@@ -240,7 +240,7 @@ const ThemedNavigation = () => {
         <Stack.Screen name="ReporteAusencias" component={ReporteAusencias} options={{ title: 'Reporte Ausencias' }} />
 
         <Stack.Screen name="UsuarioNuevoScreen" component={CrearCliente} options={{ title: 'Crear Usuario' }} />
-        <Stack.Screen name="CambiarContraseÃ±a" component={CambiarContraseÃ±a} options={{ title: 'Cambiar ContraseÃ±a' }} />
+        <Stack.Screen name="CambiarContrasena" component={CambiarContrasena} options={{ title: 'Cambiar ContraseÃ±a' }} />
 
         {/* DESCONEXIONES/RECONEXIONES */}
         <Stack.Screen name="DesconexionesMenu" component={DesconexionesMenu} options={{ title: 'ðŸ”Œ Desconexiones/Reconexiones' }} />

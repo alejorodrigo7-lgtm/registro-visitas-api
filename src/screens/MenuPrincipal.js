@@ -246,6 +246,7 @@ const MenuPrincipal = ({ navigation }) => {
     { id: 'GestionHorarios', label: isAdminOrJefe ? 'Gestión de Horarios' : 'Mi Horario', icon: 'calendar-outline', show: true, badge: pendientes.horarios },
     { id: 'TransferenciasMenu', label: 'Transferencias', icon: 'swap-horizontal-outline', show: true, badge: pendientes.transferencias },
     { id: 'ServiciosMenu', label: 'Servicios', icon: 'construct-outline', show: true, badge: pendientes.servicios },
+    { id: 'Ajustes', label: 'Ajustes', icon: 'construct-outline', show: true },
     { id: 'GestionUsuarios', label: 'Gestión de Usuarios', icon: 'people-outline', show: isAdmin, badge: 0 },
     { id: 'Dashboard', label: 'Dashboard', icon: 'stats-chart-outline', show: isAdminOrJefe },
     { id: 'Reportes', label: 'Reportes', icon: 'document-text-outline', show: isAdminOrJefe },
@@ -274,7 +275,6 @@ const MenuPrincipal = ({ navigation }) => {
     },
     { id: 'UsuarioNuevoScreen', label: 'Usuario Nuevo', icon: 'person-add-outline', show: isAdminOrJefe },
     { id: 'CambiarContraseña', label: 'Cambiar Contraseña', icon: 'lock-closed-outline', show: true },
-    { id: 'Ajustes', label: 'Ajustes', icon: 'construct-outline', show: true },
   ];
 
   const visibleItems = menuItems.filter(item => item.show);

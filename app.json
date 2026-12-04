@@ -2,8 +2,8 @@
   "expo": {
     "name": "RA²P",
     "slug": "ra2p-nuevo",
-    "version": "1.0.9",
-    "runtimeVersion": "1.0.9",
+    "version": "1.1.0",
+    "runtimeVersion": "1.1.0",
     "newArchEnabled": true,
     "updates": {
       "url": "https://u.expo.dev/c498ddad-89aa-41ae-9f7d-e0f2e31df324",
@@ -37,7 +37,7 @@
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "package": "com.ra2p.app",
-      "googleServicesFile": "./android/app/google-services.json",
+        "googleServicesFile": "./google-services.json",
       "config": {
         "googleMaps": {
           "apiKey": "AQ.Ab8RN6Kn8LSOqYchqr9n9XFjKn7AVgHuUZ3YxKIEKNzKbLlrng"
@@ -85,8 +85,6 @@
           ]
         }
       ],
-      "@react-native-firebase/app",
-      "@react-native-firebase/messaging",
       "expo-build-properties"
     ],
     "extra": {
