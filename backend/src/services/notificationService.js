@@ -52,7 +52,7 @@ const enviarNotificacion = async (userId, titulo, mensaje, datos = {}, tipo = 's
     }
 
     // 3. Verificar si tiene token push
-    if (!user.pushToken) {
+    if (!user.pushToken && !user.expoPushToken) {
       logger.warn('Usuario sin token push registrado', {
         userId,
         email: user.email
@@ -66,11 +66,12 @@ const enviarNotificacion = async (userId, titulo, mensaje, datos = {}, tipo = 's
     }
 
     console.log('📤 Enviando notificación FCM a:', user.email);
-    console.log('📱 Token:', user.pushToken.substring(0, 20) + '...');
+    const pushTokenFinal = user.pushToken || user.expoPushToken;
+    console.log('📱 Token:', pushTokenFinal.substring(0, 20) + '...');
 
     // 4. Enviar usando FCM
     const result = await fcmService.sendFCMNotification(
-      user.pushToken,
+      pushTokenFinal,
       titulo || '📢 Notificación RA²P',
       mensaje || 'Tienes una nueva notificación',
       {
@@ -139,8 +140,8 @@ const enviarNotificacionMultiple = async (userIds, titulo, mensaje, datos = {}, 
 
     // 3. Filtrar usuarios con token válido
     const tokens = users
-      .filter(user => user.pushToken)
-      .map(user => user.pushToken);
+      .filter(user => user.pushToken || user.expoPushToken)
+      .map(user => user.pushToken || user.expoPushToken);
 
     if (tokens.length === 0) {
       logger.warn('No hay tokens válidos para enviar notificaciones', {
@@ -215,8 +216,8 @@ const enviarNotificacionATodos = async (titulo, mensaje, datos = {}, roles = [],
 
     // Filtrar usuarios con token válido
     const tokens = users
-      .filter(user => user.pushToken)
-      .map(user => user.pushToken);
+      .filter(user => user.pushToken || user.expoPushToken)
+      .map(user => user.pushToken || user.expoPushToken);
 
     if (tokens.length === 0) {
       logger.warn('No hay tokens válidos para enviar notificaciones a todos', {
