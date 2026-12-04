@@ -778,6 +778,7 @@ const CuadreCajas = ({ navigation }) => {
       >
         <View style={styles.modalOverlay}>
           <View style={styles.modalContent}>
+          <ScrollView contentContainerStyle={{ paddingBottom: 20 }}>
             <Text style={styles.modalTitle}>📤 Agregar Egreso - {zonaPago}</Text>
 
             <Text style={styles.modalLabel}>Motivo de egreso *</Text>
@@ -878,6 +879,7 @@ const CuadreCajas = ({ navigation }) => {
                 <Text style={styles.modalButtonText}>Agregar</Text>
               </TouchableOpacity>
             </View>
+          </ScrollView>
           </View>
         </View>
       </Modal>
