@@ -100,25 +100,28 @@ const AjustesScreen = ({ navigation }) => {
   // ============================
   // SUBIR AJUSTE
   // ============================
-  const buscarClientes = async (texto) => {
-    setBusquedaCliente(texto);
+  const buscarClientes = async () => {
+    const texto = busquedaCliente;
     setCliente(null);
     setResultadosBusqueda([]);
-    if (timerBusqueda) clearTimeout(timerBusqueda);
-    if (!texto.trim() || texto.trim().length < 2) return;
-    const timer = setTimeout(async () => {
-      try {
-        setBuscandoResultados(true);
-        const url = '/clientes/buscar?termino=' + encodeURIComponent(texto.trim());
-        const res = await api.get(url);
-        setResultadosBusqueda(res.data.data || []);
-      } catch (e) {
-        console.error('Error busqueda clientes:', e);
-      } finally {
-        setBuscandoResultados(false);
+    if (!texto.trim() || texto.trim().length < 2) {
+      Alert.alert('Escribe al menos 2 caracteres');
+      return;
+    }
+    try {
+      setBuscandoResultados(true);
+      const url = '/clientes/buscar?termino=' + encodeURIComponent(texto.trim());
+      const res = await api.get(url);
+      setResultadosBusqueda(res.data.data || []);
+      if ((res.data.data || []).length === 0) {
+        Alert.alert('Sin resultados', 'No se encontraron clientes con ese criterio');
       }
-    }, 400);
-    setTimerBusqueda(timer);
+    } catch (e) {
+      console.error('Error busqueda clientes:', e);
+      Alert.alert('Error', e.response?.data?.message || e.message || 'Error en busqueda');
+    } finally {
+      setBuscandoResultados(false);
+    }
   };
 
   const seleccionarCliente = async (c) => {
@@ -272,13 +275,22 @@ const AjustesScreen = ({ navigation }) => {
   const renderSubir = () => (
     <ScrollView contentContainerStyle={styles.scroll}>
       <Text style={styles.sectionTitle}>Buscar cliente</Text>
-      <TextInput
-        style={styles.input}
-        placeholder="Buscar por nombre o documento"
-        value={busquedaCliente}
-        onChangeText={buscarClientes}
-        autoCapitalize="none"
-      />
+      <View style={styles.row}>
+        <TextInput
+          style={[styles.input, { flex: 1 }]}
+          placeholder="Buscar por nombre o documento"
+          value={busquedaCliente}
+          onChangeText={setBusquedaCliente}
+          autoCapitalize="none"
+        />
+        <TouchableOpacity style={styles.btnBuscar} onPress={buscarClientes}>
+          {buscandoResultados ? (
+            <ActivityIndicator color="#fff" size="small" />
+          ) : (
+            <Ionicons name="search" size={20} color="#fff" />
+          )}
+        </TouchableOpacity>
+      </View>
       {buscandoResultados && <ActivityIndicator size="small" color="#3b82f6" style={{ marginTop: 6 }} />}
       {resultadosBusqueda.length > 0 && (
         <View style={styles.resultadosBox}>
