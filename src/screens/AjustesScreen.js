@@ -295,16 +295,18 @@ const AjustesScreen = ({ navigation }) => {
       {buscandoResultados && <ActivityIndicator size="small" color="#3b82f6" style={{ marginTop: 6 }} />}
       {resultadosBusqueda.length > 0 && (
         <View style={styles.resultadosBox}>
-          {resultadosBusqueda.map((c, idx) => (
-            <TouchableOpacity
-              key={idx}
-              style={styles.resultadoItem}
-              onPress={() => seleccionarCliente(c)}
-            >
-              <Text style={styles.resultadoNombre}>{c.nombre}</Text>
-              <Text style={styles.resultadoInfo}>Doc: {c.codigo}</Text>
-            </TouchableOpacity>
-          ))}
+          <ScrollView nestedScrollEnabled style={{ maxHeight: 220 }}>
+            {resultadosBusqueda.map((c, idx) => (
+              <TouchableOpacity
+                key={idx}
+                style={styles.resultadoItem}
+                onPress={() => seleccionarCliente(c)}
+              >
+                <Text style={styles.resultadoNombre}>{c.nombre}</Text>
+                <Text style={styles.resultadoInfo}>Doc: {c.codigo}</Text>
+              </TouchableOpacity>
+            ))}
+          </ScrollView>
         </View>
       )}
 
