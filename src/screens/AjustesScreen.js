@@ -1,4 +1,4 @@
-﻿// ra2p-nuevo/src/screens/AjustesScreen.js
+// ra2p-nuevo/src/screens/AjustesScreen.js
 import React, { useState, useEffect, useCallback } from 'react';
 import {
   View, Text, StyleSheet, TouchableOpacity, SafeAreaView, ScrollView,
@@ -22,6 +22,9 @@ const AjustesScreen = ({ navigation }) => {
   const [busquedaCliente, setBusquedaCliente] = useState('');
   const [cliente, setCliente] = useState(null);
   const [buscandoCliente, setBuscandoCliente] = useState(false);
+  const [resultadosBusqueda, setResultadosBusqueda] = useState([]);
+  const [buscandoResultados, setBuscandoResultados] = useState(false);
+  const [timerBusqueda, setTimerBusqueda] = useState(null);
   const [admins, setAdmins] = useState([]);
   const [adminAsignadoId, setAdminAsignadoId] = useState(null);
   const [mostrarAdminModal, setMostrarAdminModal] = useState(false);
@@ -29,7 +32,7 @@ const AjustesScreen = ({ navigation }) => {
   const [motivoAjuste, setMotivoAjuste] = useState('');
   const [guardando, setGuardando] = useState(false);
 
-  // Revisión
+  // RevisiÃƒÂ³n
   const [busquedaRev, setBusquedaRev] = useState('');
   const [filtroEstadoRev, setFiltroEstadoRev] = useState('');
   const [ajustesRev, setAjustesRev] = useState([]);
@@ -40,15 +43,15 @@ const AjustesScreen = ({ navigation }) => {
   const [procesandoNota, setProcesandoNota] = useState(false);
 
   const tabs = [
-    { key: 'subir', label: '📤 Subir', visible: true },
-    { key: 'subidos', label: '📋 Subidos', visible: true },
-    { key: 'denegados', label: '❌ Denegados', visible: true },
-    { key: 'revision', label: '🔍 Revisión', visible: true },
-    { key: 'aprobar', label: '✅ Aprobar', visible: esAdminOJefe },
+    { key: 'subir', label: 'Ã°Å¸â€œÂ¤ Subir', visible: true },
+    { key: 'subidos', label: 'Ã°Å¸â€œâ€¹ Subidos', visible: true },
+    { key: 'denegados', label: 'Ã¢ÂÅ’ Denegados', visible: true },
+    { key: 'revision', label: 'Ã°Å¸â€Â RevisiÃƒÂ³n', visible: true },
+    { key: 'aprobar', label: 'Ã¢Å“â€¦ Aprobar', visible: esAdminOJefe },
   ].filter(t => t.visible);
 
   // ============================
-  // Cargar datos según tab
+  // Cargar datos segÃƒÂºn tab
   // ============================
   const cargarLista = useCallback(async (estado) => {
     try {
@@ -97,18 +100,42 @@ const AjustesScreen = ({ navigation }) => {
   // ============================
   // SUBIR AJUSTE
   // ============================
-  const buscarCliente = async () => {
-    if (!busquedaCliente.trim()) return;
+  const buscarClientes = async (texto) => {
+    setBusquedaCliente(texto);
+    setCliente(null);
+    setResultadosBusqueda([]);
+    if (timerBusqueda) clearTimeout(timerBusqueda);
+    if (!texto.trim() || texto.trim().length < 2) return;
+    const timer = setTimeout(async () => {
+      try {
+        setBuscandoResultados(true);
+        const url = '/clientes/buscar?termino=' + encodeURIComponent(texto.trim());
+        const res = await api.get(url);
+        setResultadosBusqueda(res.data.data || []);
+      } catch (e) {
+        console.error('Error busqueda clientes:', e);
+      } finally {
+        setBuscandoResultados(false);
+      }
+    }, 400);
+    setTimerBusqueda(timer);
+  };
+
+  const seleccionarCliente = async (c) => {
     try {
-      setBuscandoCliente(true);
-      const res = await ajustesService.buscarCliente(busquedaCliente.trim());
+      const res = await ajustesService.buscarCliente(c.codigo);
       setCliente(res.data.data);
     } catch (e) {
-      setCliente(null);
-      Alert.alert('No encontrado', e.response?.data?.message || 'Cliente no encontrado');
-    } finally {
-      setBuscandoCliente(false);
+      setCliente({
+        numeroDocumento: c.codigo,
+        nombre: c.nombre,
+        barrio: '',
+        direccion: c.direccion || '',
+        telefono: c.telefono || '',
+      });
     }
+    setResultadosBusqueda([]);
+    setBusquedaCliente(c.nombre);
   };
 
   const guardarAjuste = async () => {
@@ -132,7 +159,7 @@ const AjustesScreen = ({ navigation }) => {
         motivoAjuste: motivoAjuste.trim(),
         adminAsignadoId,
       });
-      Alert.alert('✅ Listo', 'Ajuste subido. El admin asignado recibirá notificación.');
+      Alert.alert('Ã¢Å“â€¦ Listo', 'Ajuste subido. El admin asignado recibirÃƒÂ¡ notificaciÃƒÂ³n.');
       setBusquedaCliente(''); setCliente(null); setAdminAsignadoId(null);
       setValorAjuste(''); setMotivoAjuste('');
       setTab('subidos');
@@ -144,7 +171,7 @@ const AjustesScreen = ({ navigation }) => {
   };
 
   // ============================
-  // REVISIÓN
+  // REVISIÃƒâ€œN
   // ============================
   const buscarRevision = async () => {
     try {
@@ -155,7 +182,7 @@ const AjustesScreen = ({ navigation }) => {
       });
       setAjustesRev(res.data.data || []);
     } catch (e) {
-      Alert.alert('Error', e.response?.data?.message || 'Error en búsqueda');
+      Alert.alert('Error', e.response?.data?.message || 'Error en bÃƒÂºsqueda');
     } finally {
       setBuscandoRev(false);
     }
@@ -178,7 +205,7 @@ const AjustesScreen = ({ navigation }) => {
         await ajustesService.denegar(modalNota.ajuste._id, modalNota.nota.trim());
       }
       setModalNota({ visible: false, tipo: null, ajuste: null, nota: '' });
-      Alert.alert('✅ Listo', `Ajuste ${modalNota.tipo === 'aprobar' ? 'aprobado' : 'denegado'}`);
+      Alert.alert('Ã¢Å“â€¦ Listo', `Ajuste ${modalNota.tipo === 'aprobar' ? 'aprobado' : 'denegado'}`);
       cargarLista('SUBIDO');
     } catch (e) {
       Alert.alert('Error', e.response?.data?.message || 'No se pudo procesar');
@@ -203,13 +230,13 @@ const AjustesScreen = ({ navigation }) => {
       <Text style={styles.cardValor}>Valor: ${Number(item.valorAjuste).toLocaleString('es-CO')}</Text>
       <Text style={styles.cardMotivo}>Motivo: {item.motivoAjuste}</Text>
       <Text style={styles.cardMeta}>
-        Subido por: {item.creadoPor?.nombre || '—'} | Asignado a: {item.adminAsignado?.nombre || '—'}
+        Subido por: {item.creadoPor?.nombre || 'Ã¢â‚¬â€'} | Asignado a: {item.adminAsignado?.nombre || 'Ã¢â‚¬â€'}
       </Text>
       {item.estado === 'APROBADO' && (
-        <Text style={styles.cardNota}>✅ Nota: {item.notaAprobacion}</Text>
+        <Text style={styles.cardNota}>Ã¢Å“â€¦ Nota: {item.notaAprobacion}</Text>
       )}
       {item.estado === 'DENEGADO' && (
-        <Text style={styles.cardNota}>❌ Nota: {item.notaDenegacion}</Text>
+        <Text style={styles.cardNota}>Ã¢ÂÅ’ Nota: {item.notaDenegacion}</Text>
       )}
       {item.revisadoPor?.nombre ? (
         <Text style={styles.cardMeta}>Revisado por: {item.revisadoPor.nombre}</Text>
@@ -245,18 +272,28 @@ const AjustesScreen = ({ navigation }) => {
   const renderSubir = () => (
     <ScrollView contentContainerStyle={styles.scroll}>
       <Text style={styles.sectionTitle}>Buscar cliente</Text>
-      <View style={styles.row}>
-        <TextInput
-          style={[styles.input, { flex: 1 }]}
-          placeholder="Documento o identificador"
-          value={busquedaCliente}
-          onChangeText={setBusquedaCliente}
-          autoCapitalize="none"
-        />
-        <TouchableOpacity style={styles.btnBuscar} onPress={buscarCliente} disabled={buscandoCliente}>
-          {buscandoCliente ? <ActivityIndicator color="#fff" /> : <Ionicons name="search" size={20} color="#fff" />}
-        </TouchableOpacity>
-      </View>
+      <TextInput
+        style={styles.input}
+        placeholder="Nombre, documento, barrio, telefono..."
+        value={busquedaCliente}
+        onChangeText={buscarClientes}
+        autoCapitalize="none"
+      />
+      {buscandoResultados && <ActivityIndicator size="small" color="#3b82f6" style={{ marginTop: 6 }} />}
+      {resultadosBusqueda.length > 0 && (
+        <View style={styles.resultadosBox}>
+          {resultadosBusqueda.map((c, idx) => (
+            <TouchableOpacity
+              key={idx}
+              style={styles.resultadoItem}
+              onPress={() => seleccionarCliente(c)}
+            >
+              <Text style={styles.resultadoNombre}>{c.nombre}</Text>
+              <Text style={styles.resultadoInfo}>Doc: {c.codigo}{c.direccion ? ' | ' + c.direccion : ''}</Text>
+            </TouchableOpacity>
+          ))}
+        </View>
+      )}
 
       {cliente && (
         <View style={styles.clienteBox}>
@@ -405,10 +442,10 @@ const AjustesScreen = ({ navigation }) => {
         <View style={styles.modalOverlay}>
           <View style={styles.modalBox}>
             <Text style={styles.modalTitle}>
-              {modalNota.tipo === 'aprobar' ? '✅ Aprobar ajuste' : '❌ Denegar ajuste'}
+              {modalNota.tipo === 'aprobar' ? 'Ã¢Å“â€¦ Aprobar ajuste' : 'Ã¢ÂÅ’ Denegar ajuste'}
             </Text>
             <Text style={{ marginBottom: 10, color: '#555' }}>
-              {modalNota.ajuste?.cliente?.nombre} — ${Number(modalNota.ajuste?.valorAjuste || 0).toLocaleString('es-CO')}
+              {modalNota.ajuste?.cliente?.nombre} Ã¢â‚¬â€ ${Number(modalNota.ajuste?.valorAjuste || 0).toLocaleString('es-CO')}
             </Text>
             <TextInput
               style={[styles.input, { height: 80, textAlignVertical: 'top' }]}
@@ -501,6 +538,16 @@ const styles = StyleSheet.create({
   modalItemText: { fontSize: 14, color: '#111827' },
   modalCerrar: { marginTop: 14, paddingVertical: 12, backgroundColor: '#e5e7eb', borderRadius: 8, alignItems: 'center' },
   modalCerrarText: { color: '#374151', fontWeight: '700' },
+  resultadosBox: {
+    backgroundColor: '#fff', borderWidth: 1, borderColor: '#d1d5db',
+    borderRadius: 8, marginTop: 6, maxHeight: 260, overflow: 'hidden',
+  },
+  resultadoItem: {
+    paddingVertical: 10, paddingHorizontal: 12,
+    borderBottomWidth: 1, borderBottomColor: '#f3f4f6',
+  },
+  resultadoNombre: { fontSize: 14, fontWeight: '600', color: '#111827' },
+  resultadoInfo: { fontSize: 12, color: '#6b7280', marginTop: 2 },
 });
 
 export default AjustesScreen;
