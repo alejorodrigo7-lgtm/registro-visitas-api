@@ -8,6 +8,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect } from '@react-navigation/native';
 import { useAuth } from '../context/AuthContext';
 import { ajustesService } from '../services/ajustesService';
+import api from '../services/api';
 
 const AjustesScreen = ({ navigation }) => {
   const { user } = useAuth();
