@@ -2,7 +2,7 @@
 const logger = require('../config/logger');
 const User = require('../models/User');
 const Notificacion = require('../models/Notificacion');
-const fcmService = require('./fcmService');
+const pushService = require('./pushService');
 
 // ============================================
 // 📱 GUARDAR NOTIFICACIÓN EN BASE DE DATOS
@@ -70,18 +70,23 @@ const enviarNotificacion = async (userId, titulo, mensaje, datos = {}, tipo = 's
     console.log('📱 Token:', pushTokenFinal.substring(0, 20) + '...');
 
     // 4. Enviar usando FCM
-    const result = await fcmService.sendFCMNotification(
-      pushTokenFinal,
-      titulo || '📢 Notificación RA²P',
-      mensaje || 'Tienes una nueva notificación',
-      {
-        ...datos,
-        notificacionId: notificacionDB?._id?.toString(),
-        timestamp: new Date().toISOString(),
-        userId: user._id.toString(),
-        tipo: tipo,
-      }
-    );
+    let result;
+    try {
+      result = await pushService.enviarNotificacionPush(userId, {
+        title: titulo || 'Notificacion RA2P',
+        body: mensaje || 'Tienes una nueva notificacion',
+        data: {
+          ...datos,
+          notificacionId: notificacionDB?._id?.toString(),
+          timestamp: new Date().toISOString(),
+          userId: user._id.toString(),
+          tipo: tipo,
+        },
+      });
+    } catch (pushErr) {
+      console.error('Error pushService:', pushErr);
+      result = { success: false, error: pushErr.message };
+    }
 
     // 5. Si el token es inválido, limpiarlo
     if (result.code === 'messaging/invalid-registration-token') {
@@ -157,16 +162,27 @@ const enviarNotificacionMultiple = async (userIds, titulo, mensaje, datos = {}, 
     }
 
     // 4. Enviar usando FCM
-    const result = await fcmService.sendMultipleFCMNotifications(
-      tokens,
-      titulo || '📢 Notificación RA²P',
-      mensaje || 'Tienes una nueva notificación',
-      {
-        ...datos,
-        timestamp: new Date().toISOString(),
-        tipo: tipo,
+    let result = { success: true, response: { successCount: 0, failureCount: 0 } };
+    try {
+      let successCount = 0;
+      let failureCount = 0;
+      for (const uid of userIds) {
+        try {
+          const r = await pushService.enviarNotificacionPush(uid, {
+            title: titulo || 'Notificacion RA2P',
+            body: mensaje || 'Tienes una nueva notificacion',
+            data: { ...datos, timestamp: new Date().toISOString(), tipo: tipo },
+          });
+          if (r && r.success) successCount++; else failureCount++;
+        } catch (e) {
+          failureCount++;
+        }
       }
-    );
+      result = { success: true, response: { successCount, failureCount } };
+    } catch (pushErr) {
+      console.error('Error pushService multiple:', pushErr);
+      result = { success: false, error: pushErr.message };
+    }
 
     logger.info('📱 Notificaciones FCM múltiples enviadas', {
       totalUsuarios: userIds.length,
@@ -231,16 +247,27 @@ const enviarNotificacionATodos = async (titulo, mensaje, datos = {}, roles = [],
     }
 
     // Enviar usando FCM
-    const result = await fcmService.sendMultipleFCMNotifications(
-      tokens,
-      titulo || '📢 Notificación RA²P',
-      mensaje || 'Tienes una nueva notificación',
-      {
-        ...datos,
-        timestamp: new Date().toISOString(),
-        tipo: tipo,
+    let result = { success: true, response: { successCount: 0, failureCount: 0 } };
+    try {
+      let successCount = 0;
+      let failureCount = 0;
+      for (const uid of userIds) {
+        try {
+          const r = await pushService.enviarNotificacionPush(uid, {
+            title: titulo || 'Notificacion RA2P',
+            body: mensaje || 'Tienes una nueva notificacion',
+            data: { ...datos, timestamp: new Date().toISOString(), tipo: tipo },
+          });
+          if (r && r.success) successCount++; else failureCount++;
+        } catch (e) {
+          failureCount++;
+        }
       }
-    );
+      result = { success: true, response: { successCount, failureCount } };
+    } catch (pushErr) {
+      console.error('Error pushService multiple:', pushErr);
+      result = { success: false, error: pushErr.message };
+    }
 
     logger.info('📱 Notificaciones FCM a todos los usuarios enviadas', {
       totalUsuarios: users.length,

@@ -3,13 +3,13 @@ const jwt = require('jsonwebtoken');
 const logger = require('../config/logger');
 
 // ============================================
-// ðŸ“‹ REGISTRAR USUARIO (SOLO ADMIN) - TEXTO PLANO
+// 📋 REGISTRAR USUARIO (SOLO ADMIN) - TEXTO PLANO
 // ============================================
 exports.register = async (req, res) => {
   try {
     const { nombre, email, password, rol, telefono, especialidad } = req.body;
 
-    logger.info('Intento de creaciÃ³n de usuario', { 
+    logger.info('Intento de creación de usuario', { 
       email, 
       rol, 
       admin: req.user?.email 
@@ -17,15 +17,15 @@ exports.register = async (req, res) => {
 
     const userExists = await User.findOne({ email });
     if (userExists) {
-      logger.warn('CreaciÃ³n fallida - email ya existe', { email });
+      logger.warn('Creación fallida - email ya existe', { email });
       return res.status(400).json({
         success: false,
         message: 'El usuario ya existe'
       });
     }
 
-    // âœ… TODAS LAS CONTRASEÃ‘AS EN TEXTO PLANO
-    console.log(`âœ… Guardando contraseÃ±a en texto plano para ${email}`);
+    // ✅ TODAS LAS CONTRASEÑAS EN TEXTO PLANO
+    console.log(`✅ Guardando contraseña en texto plano para ${email}`);
 
     const user = await User.create({
       nombre,
@@ -37,7 +37,7 @@ exports.register = async (req, res) => {
       activo: true,
     });
 
-    console.log(`âœ… Usuario creado: ${email} (${user._id})`);
+    console.log(`✅ Usuario creado: ${email} (${user._id})`);
 
     logger.audit('USUARIO_CREADO', req.user, {
       usuarioCreado: email,
@@ -59,7 +59,7 @@ exports.register = async (req, res) => {
     logger.errorWithContext('Error en register', error, {
       email: req.body.email
     });
-    console.error('âŒ Error en register:', error);
+    console.error('❌ Error en register:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -68,7 +68,7 @@ exports.register = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ LOGIN - SOLO TEXTO PLANO (SIN HASH)
+// 📋 LOGIN - SOLO TEXTO PLANO (SIN HASH)
 // ============================================
 exports.login = async (req, res) => {
   try {
@@ -81,7 +81,7 @@ exports.login = async (req, res) => {
       logger.warn('Login fallido - usuario no encontrado', { email });
       return res.status(401).json({
         success: false,
-        message: 'Credenciales invÃ¡lidas'
+        message: 'Credenciales inválidas'
       });
     }
 
@@ -108,19 +108,19 @@ exports.login = async (req, res) => {
       });
     }
 
-    // âœ… COMPARACIÃ“N EN TEXTO PLANO (SIN bcrypt)
+    // ✅ COMPARACIÓN EN TEXTO PLANO (SIN bcrypt)
     if (user.password !== password) {
-      logger.warn('Login fallido - contraseÃ±a incorrecta', { 
+      logger.warn('Login fallido - contraseña incorrecta', { 
         email, 
         userId: user._id 
       });
       return res.status(401).json({
         success: false,
-        message: 'Credenciales invÃ¡lidas'
+        message: 'Credenciales inválidas'
       });
     }
 
-    console.log(`âœ… [Auth] Login exitoso: ${email} (${user.rol})`);
+    console.log(`✅ [Auth] Login exitoso: ${email} (${user.rol})`);
 
     const token = jwt.sign(
       { id: user._id },
@@ -151,7 +151,7 @@ exports.login = async (req, res) => {
     logger.errorWithContext('Error en login', error, {
       email: req.body.email
     });
-    console.error('âŒ Error en login:', error);
+    console.error('❌ Error en login:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -160,7 +160,7 @@ exports.login = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ OBTENER TODOS LOS USUARIOS
+// 📋 OBTENER TODOS LOS USUARIOS
 // ============================================
 exports.getUsuarios = async (req, res) => {
   try {
@@ -172,7 +172,7 @@ exports.getUsuarios = async (req, res) => {
     });
   } catch (error) {
     logger.errorWithContext('Error en getUsuarios', error);
-    console.error('âŒ Error en getUsuarios:', error);
+    console.error('❌ Error en getUsuarios:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -181,7 +181,7 @@ exports.getUsuarios = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ OBTENER UN USUARIO
+// 📋 OBTENER UN USUARIO
 // ============================================
 exports.getUsuario = async (req, res) => {
   try {
@@ -200,7 +200,7 @@ exports.getUsuario = async (req, res) => {
     logger.errorWithContext('Error en getUsuario', error, {
       usuarioId: req.params.id
     });
-    console.error('âŒ Error en getUsuario:', error);
+    console.error('❌ Error en getUsuario:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -209,7 +209,7 @@ exports.getUsuario = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ ACTUALIZAR USUARIO (SOLO ADMIN)
+// 📋 ACTUALIZAR USUARIO (SOLO ADMIN)
 // ============================================
 exports.updateUsuario = async (req, res) => {
   try {
@@ -253,7 +253,7 @@ exports.updateUsuario = async (req, res) => {
     logger.errorWithContext('Error en updateUsuario', error, {
       usuarioId: req.params.id
     });
-    console.error('âŒ Error en updateUsuario:', error);
+    console.error('❌ Error en updateUsuario:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -262,7 +262,7 @@ exports.updateUsuario = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ ELIMINAR USUARIO (SOLO ADMIN)
+// 📋 ELIMINAR USUARIO (SOLO ADMIN)
 // ============================================
 exports.deleteUsuario = async (req, res) => {
   try {
@@ -298,7 +298,7 @@ exports.deleteUsuario = async (req, res) => {
     logger.errorWithContext('Error en deleteUsuario', error, {
       usuarioId: req.params.id
     });
-    console.error('âŒ Error en deleteUsuario:', error);
+    console.error('❌ Error en deleteUsuario:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -307,7 +307,7 @@ exports.deleteUsuario = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ ACTIVAR/DESACTIVAR USUARIO (SOLO ADMIN)
+// 📋 ACTIVAR/DESACTIVAR USUARIO (SOLO ADMIN)
 // ============================================
 exports.toggleUsuario = async (req, res) => {
   try {
@@ -346,7 +346,7 @@ exports.toggleUsuario = async (req, res) => {
     logger.errorWithContext('Error en toggleUsuario', error, {
       usuarioId: req.params.id
     });
-    console.error('âŒ Error en toggleUsuario:', error);
+    console.error('❌ Error en toggleUsuario:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -355,66 +355,66 @@ exports.toggleUsuario = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ CAMBIAR CONTRASEÃ‘A - TEXTO PLANO
+// 📋 CAMBIAR CONTRASEÑA - TEXTO PLANO
 // ============================================
 exports.changePassword = async (req, res) => {
   try {
     const { currentPassword, newPassword } = req.body;
     const userId = req.user.id;
 
-    console.log(`ðŸ”‘ Cambiando contraseÃ±a para usuario: ${userId}`);
+    console.log(`🔑 Cambiando contraseña para usuario: ${userId}`);
 
     const usuario = await User.findById(userId);
     if (!usuario) {
-      console.log('âŒ Usuario no encontrado:', userId);
+      console.log('❌ Usuario no encontrado:', userId);
       return res.status(404).json({
         success: false,
         message: 'Usuario no encontrado'
       });
     }
 
-    // Verificar contraseÃ±a actual (si no es Admin)
+    // Verificar contraseña actual (si no es Admin)
     if (req.user.rol !== 'Admin') {
-      // âœ… COMPARAR EN TEXTO PLANO
+      // ✅ COMPARAR EN TEXTO PLANO
       if (usuario.password !== currentPassword) {
-        console.log('âŒ ContraseÃ±a actual incorrecta');
+        console.log('❌ Contraseña actual incorrecta');
         return res.status(401).json({
           success: false,
-          message: 'ContraseÃ±a actual incorrecta'
+          message: 'Contraseña actual incorrecta'
         });
       }
     }
 
-    // âœ… GUARDAR EN TEXTO PLANO
+    // ✅ GUARDAR EN TEXTO PLANO
     usuario.password = newPassword;
     await usuario.save();
 
-    console.log(`âœ… ContraseÃ±a cambiada a texto plano para: ${usuario.email}`);
+    console.log(`✅ Contraseña cambiada a texto plano para: ${usuario.email}`);
 
-    logger.audit('CONTRASEÃ‘A_CAMBIADA', req.user, {
+    logger.audit('CONTRASEÑA_CAMBIADA', req.user, {
       usuario: usuario.email,
       cambiadoPor: req.user.email
     });
 
     res.json({
       success: true,
-      message: 'ContraseÃ±a actualizada correctamente'
+      message: 'Contraseña actualizada correctamente'
     });
 
   } catch (error) {
-    console.error('âŒ Error en changePassword:', error);
+    console.error('❌ Error en changePassword:', error);
     logger.errorWithContext('Error en changePassword', error, {
       usuarioId: req.user?.id
     });
     res.status(500).json({
       success: false,
-      message: 'Error al cambiar la contraseÃ±a'
+      message: 'Error al cambiar la contraseña'
     });
   }
 };
 
 // ============================================
-// ðŸ“‹ RESTABLECER CONTRASEÃ‘A (PÃšBLICO - resetea a 123456)
+// 📋 RESTABLECER CONTRASEÑA (PÚBLICO - resetea a 123456)
 // ============================================
 exports.resetPassword = async (req, res) => {
   try {
@@ -427,47 +427,47 @@ exports.resetPassword = async (req, res) => {
       });
     }
 
-    console.log('ðŸ”‘ Restableciendo contraseÃ±a para:', email);
+    console.log('🔑 Restableciendo contraseña para:', email);
 
     const user = await User.findOne({ email });
     if (!user) {
-      console.log('âŒ Usuario no encontrado:', email);
+      console.log('❌ Usuario no encontrado:', email);
       return res.status(404).json({
         success: false,
         message: 'Usuario no encontrado'
       });
     }
 
-    // âœ… GUARDAR EN TEXTO PLANO
+    // ✅ GUARDAR EN TEXTO PLANO
     user.password = '123456';
     await user.save();
 
-    console.log('âœ… ContraseÃ±a restablecida a 123456 (texto plano)');
+    console.log('✅ Contraseña restablecida a 123456 (texto plano)');
 
-    logger.audit('CONTRASEÃ‘A_RESTABLECIDA', user, {
+    logger.audit('CONTRASEÑA_RESTABLECIDA', user, {
       usuario: user.email,
       metodo: 'reset-password'
     });
 
     res.json({
       success: true,
-      message: 'ContraseÃ±a restablecida a 123456'
+      message: 'Contraseña restablecida a 123456'
     });
 
   } catch (error) {
-    console.error('âŒ Error en resetPassword:', error);
+    console.error('❌ Error en resetPassword:', error);
     logger.errorWithContext('Error en resetPassword', error, {
       email: req.body.email
     });
     res.status(500).json({
       success: false,
-      message: 'Error al restablecer la contraseÃ±a'
+      message: 'Error al restablecer la contraseña'
     });
   }
 };
 
 // ============================================
-// ðŸ“‹ REGISTRAR TOKEN PUSH
+// 📋 REGISTRAR TOKEN PUSH
 // ============================================
 exports.registrarPushToken = async (req, res) => {
   try {
@@ -488,14 +488,14 @@ exports.registrarPushToken = async (req, res) => {
       });
     }
 
-    user.pushToken = token;
+    user.expoPushToken = token;
     await user.save();
 
     logger.info(`Token push registrado para ${user.email}`, {
       usuario: user.email,
       userId: user._id
     });
-    console.log(`âœ… Token push registrado para ${user.email}`);
+    console.log(`✅ Token push registrado para ${user.email}`);
 
     res.json({
       success: true,
@@ -505,7 +505,7 @@ exports.registrarPushToken = async (req, res) => {
     logger.errorWithContext('Error registrando token push', error, {
       userId: req.body.userId
     });
-    console.error('âŒ Error registrando token push:', error);
+    console.error('❌ Error registrando token push:', error);
     res.status(500).json({
       success: false,
       message: error.message,
@@ -514,7 +514,7 @@ exports.registrarPushToken = async (req, res) => {
 };
 
 // ============================================
-// ðŸ“‹ OBTENER JEFES (PÃšBLICO PARA SOLICITUDES)
+// 📋 OBTENER JEFES (PÚBLICO PARA SOLICITUDES)
 // ============================================
 exports.getJefes = async (req, res) => {
   try {
@@ -528,7 +528,7 @@ exports.getJefes = async (req, res) => {
     });
   } catch (error) {
     logger.errorWithContext('Error en getJefes', error);
-    console.error('âŒ Error en getJefes:', error);
+    console.error('❌ Error en getJefes:', error);
     res.status(500).json({
       success: false,
       message: error.message,
