@@ -50,6 +50,7 @@ const CuadreCajas = ({ navigation }) => {
   const [zonaPago, setZonaPago] = useState('TOLA');
   const [nuevoPago, setNuevoPago] = useState({
     motivo: 'EGRESO',
+    motivoEgreso: 'NOMINA',
     monto: '',
     descripcion: '',
   });
@@ -61,6 +62,7 @@ const CuadreCajas = ({ navigation }) => {
   const [resumenData, setResumenData] = useState([]);
 
   const tiposIngreso = ['OFICINA', 'EFECTIVO COORDINADOR', 'OTRO'];
+  const motivosEgreso = ['NOMINA', 'DEPOSITOS', 'GASTO OPERATIVO', 'SERVICIOS BASICOS', 'CARRY', 'MATERIAL', 'OTROS'];
 
   const formatFecha = (date) => {
     if (!date) return '';
@@ -241,6 +243,11 @@ const CuadreCajas = ({ navigation }) => {
       return;
     }
 
+    if (!nuevoPago.motivoEgreso) {
+      Alert.alert('Error', 'Debes seleccionar un motivo de egreso');
+      return;
+    }
+
     if (!nuevoPago.descripcion || nuevoPago.descripcion.trim() === '') {
       Alert.alert('Error', 'Debes escribir una descripción para el egreso');
       return;
@@ -259,6 +266,7 @@ const CuadreCajas = ({ navigation }) => {
       
       const payload = {
         motivo: 'EGRESO',
+        motivoEgreso: nuevoPago.motivoEgreso,
         monto: parseFloat(nuevoPago.monto),
         descripcion: nuevoPago.descripcion.trim(),
       };
@@ -272,7 +280,7 @@ const CuadreCajas = ({ navigation }) => {
       if (response.data.success) {
         setCuadres(prev => ({ ...prev, [zonaPago]: response.data.data }));
         setModalPagoVisible(false);
-        setNuevoPago({ motivo: 'EGRESO', monto: '', descripcion: '' });
+        setNuevoPago({ motivo: 'EGRESO', motivoEgreso: 'NOMINA', monto: '', descripcion: '' });
         limpiarImagen();
         Alert.alert('Éxito', 'Egreso agregado correctamente');
       }
@@ -772,9 +780,27 @@ const CuadreCajas = ({ navigation }) => {
           <View style={styles.modalContent}>
             <Text style={styles.modalTitle}>📤 Agregar Egreso - {zonaPago}</Text>
 
-            <Text style={styles.modalLabel}>Motivo</Text>
-            <View style={styles.motivoDisplay}>
-              <Text style={styles.motivoDisplayText}>💸 EGRESO</Text>
+            <Text style={styles.modalLabel}>Motivo de egreso *</Text>
+            <View style={styles.motivosGrid}>
+              {motivosEgreso.map((m) => (
+                <TouchableOpacity
+                  key={m}
+                  style={[
+                    styles.motivoChip,
+                    nuevoPago.motivoEgreso === m && styles.motivoChipActive,
+                  ]}
+                  onPress={() => setNuevoPago({ ...nuevoPago, motivoEgreso: m })}
+                >
+                  <Text
+                    style={[
+                      styles.motivoChipText,
+                      nuevoPago.motivoEgreso === m && styles.motivoChipTextActive,
+                    ]}
+                  >
+                    {m}
+                  </Text>
+                </TouchableOpacity>
+              ))}
             </View>
 
             <Text style={styles.modalLabel}>Monto ($)</Text>
@@ -838,7 +864,7 @@ const CuadreCajas = ({ navigation }) => {
                 style={[styles.modalButton, styles.modalButtonCancel]}
                 onPress={() => {
                   setModalPagoVisible(false);
-                  setNuevoPago({ motivo: 'EGRESO', monto: '', descripcion: '' });
+                  setNuevoPago({ motivo: 'EGRESO', motivoEgreso: 'NOMINA', monto: '', descripcion: '' });
                   limpiarImagen();
                 }}
               >
@@ -1180,6 +1206,32 @@ const styles = StyleSheet.create({
     color: '#6C5CE7',
     fontWeight: '600',
     textAlign: 'center',
+  },
+  motivosGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    marginBottom: 10,
+  },
+  motivoChip: {
+    paddingVertical: 8,
+    paddingHorizontal: 12,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: '#6C5CE7',
+    backgroundColor: '#fff',
+    marginRight: 6,
+    marginBottom: 6,
+  },
+  motivoChipActive: {
+    backgroundColor: '#6C5CE7',
+  },
+  motivoChipText: {
+    fontSize: 12,
+    color: '#6C5CE7',
+    fontWeight: '600',
+  },
+  motivoChipTextActive: {
+    color: '#fff',
   },
   pickerContainer: {
     flexDirection: 'row',
