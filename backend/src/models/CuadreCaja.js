@@ -47,6 +47,11 @@ const cuadreCajaSchema = new mongoose.Schema({
       enum: ['EGRESO'],
       required: true,
     },
+    motivoEgreso: {
+      type: String,
+      enum: ['NOMINA', 'DEPOSITOS', 'GASTO OPERATIVO', 'SERVICIOS BASICOS', 'CARRY', 'MATERIAL', 'OTROS'],
+      default: 'OTROS',
+    },
     monto: {
       type: Number,
       required: true,

@@ -516,7 +516,7 @@ exports.agregarIngreso = async (req, res) => {
 exports.agregarPago = async (req, res) => {
   try {
     const { id } = req.params;
-    const { motivo, monto, descripcion, imagenBase64 } = req.body;
+    const { motivo, monto, descripcion, imagenBase64, motivoEgreso } = req.body;
     
     console.log(`📊 Agregando egreso al cuadre ${id}`);
     console.log(`📊 Monto: ${monto}`);
@@ -527,6 +527,14 @@ exports.agregarPago = async (req, res) => {
       return res.status(400).json({
         success: false,
         message: 'Solo se permite EGRESO como motivo',
+      });
+    }
+
+    const motivosValidos = ['NOMINA', 'DEPOSITOS', 'GASTO OPERATIVO', 'SERVICIOS BASICOS', 'CARRY', 'MATERIAL', 'OTROS'];
+    if (!motivoEgreso || !motivosValidos.includes(motivoEgreso)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Debes seleccionar un motivo de egreso valido',
       });
     }
     
@@ -576,6 +584,7 @@ exports.agregarPago = async (req, res) => {
     // ✅ Crear el pago con la imagen
     const nuevoPago = {
       motivo: 'EGRESO',
+      motivoEgreso,
       monto,
       descripcion: descripcion.trim(),
       imagen: imagenUrl,
