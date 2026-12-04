@@ -274,6 +274,7 @@ const MenuPrincipal = ({ navigation }) => {
     },
     { id: 'UsuarioNuevoScreen', label: 'Usuario Nuevo', icon: 'person-add-outline', show: isAdminOrJefe },
     { id: 'CambiarContraseña', label: 'Cambiar Contraseña', icon: 'lock-closed-outline', show: true },
+    { id: 'Ajustes', label: 'Ajustes', icon: 'construct-outline', show: true },
   ];
 
   const visibleItems = menuItems.filter(item => item.show);
@@ -365,6 +366,7 @@ const MenuPrincipal = ({ navigation }) => {
             <View style={styles.userInfo}>
               <Text style={styles.userName} numberOfLines={1}>{user?.nombre || 'Usuario'}</Text>
               <Text style={styles.userRole}>{user?.rol || ''}</Text>
+              <Text style={styles.appVersion}>v1.1.0</Text>
             </View>
           </View>
         </View>
@@ -382,25 +384,6 @@ const MenuPrincipal = ({ navigation }) => {
             </View>
           )}
         </View>
-
-        <TouchableOpacity
-          style={[styles.tokenButton, { backgroundColor: '#00B894' }]}
-          onPress={registrarTokenManual}
-          disabled={registrandoToken}
-        >
-          <Ionicons name="cloud-upload-outline" size={18} color="#FFFFFF" />
-          <Text style={styles.tokenButtonText}>
-            {registrandoToken ? '⏳ Registrando...' : '📱 Registrar Token'}
-          </Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity
-          style={[styles.tokenButton, { backgroundColor: '#E17055' }]}
-          onPress={ejecutarDiagnostico}
-        >
-          <Ionicons name="medkit-outline" size={18} color="#FFFFFF" />
-          <Text style={styles.tokenButtonText}>🩺 Diagnóstico Push</Text>
-        </TouchableOpacity>
 
         {mostrarLogs && (
           <View style={styles.logsContainer}>
@@ -507,8 +490,8 @@ const MenuPrincipal = ({ navigation }) => {
 
         <View style={[styles.footer, { borderTopColor: colors.border }]}>
           <Text style={[styles.lehaim, { color: colors.textSecondary }]}>לחיים</Text>
-          <Text style={[styles.footerText, { color: colors.textSecondary }]}>🔥 RA²P v1.0.7 🔥</Text>
-          <Text style={[styles.footerSubText, { color: colors.textSecondary }]}>Desarrollado por Alejandro Abril 👍</Text>
+          <Text style={[styles.footerText, { color: colors.textSecondary }]}>RA²P v1.1.0</Text>
+          <Text style={[styles.footerSubText, { color: colors.textSecondary }]}>Desarrollado por Alejandro Abril</Text>
         </View>
       </ScrollView>
     </SafeAreaView>
@@ -716,6 +699,12 @@ const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '500',
     letterSpacing: 0.3,
+  },
+  appVersion: {
+    fontSize: 10,
+    color: 'rgba(255,255,255,0.6)',
+    fontWeight: '400',
+    marginTop: 2,
   },
   userRole: {
     color: 'rgba(255,255,255,0.3)',

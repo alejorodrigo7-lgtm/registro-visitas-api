@@ -1,4 +1,4 @@
-import React, { useEffect, useRef } from 'react';
+﻿import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
@@ -11,7 +11,7 @@ import { iniciarSeguimientoUbicacion, detenerSeguimientoUbicacion } from './src/
 import ScreenCaptureBlocker from './src/components/ScreenCaptureBlocker';
 
 // ============================================
-// 📦 IMPORTAR SERVICIOS SEGÚN PLATAFORMA
+// ðŸ“¦ IMPORTAR SERVICIOS SEGÃšN PLATAFORMA
 // ============================================
 let setupNotificationListeners;
 let checkUpdateOnStart;
@@ -20,7 +20,7 @@ if (Platform.OS === 'web') {
   // Web: usar mocks
   const notificationServiceWeb = require('./src/services/notificationService.web');
   setupNotificationListeners = notificationServiceWeb.setupNotificationListeners;
-  checkUpdateOnStart = () => console.log('🌐 OTA updates: no disponibles en web');
+  checkUpdateOnStart = () => console.log('ðŸŒ OTA updates: no disponibles en web');
 } else {
   // Nativo: usar servicios reales
   const notificationService = require('./src/services/notificationService');
@@ -38,9 +38,10 @@ import GestionUsuarios from './src/screens/GestionUsuarios';
 import GestionHorarios from './src/screens/GestionHorarios';
 import Alertas from './src/screens/Alertas';
 
-// ✅ NUEVAS PANTALLAS
+// âœ… NUEVAS PANTALLAS
 import NotificacionesScreen from './src/screens/NotificacionesScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
+import AjustesScreen from './src/screens/AjustesScreen';
 
 // Transferencias
 import TransferenciasMenu from './src/screens/TransferenciasMenu';
@@ -48,7 +49,7 @@ import SubirTransferencia from './src/screens/SubirTransferencia';
 import ConfirmacionTransferencias from './src/screens/ConfirmacionTransferencias';
 import IngresoTransferencias from './src/screens/IngresoTransferencias';
 import RevisionTransferencias from './src/screens/RevisionTransferencias';
-// ✅ NUEVA: TRANSFERENCIAS DENEGADAS
+// âœ… NUEVA: TRANSFERENCIAS DENEGADAS
 import TransferenciasDenegadas from './src/screens/TransferenciasDenegadas';
 
 // Servicios
@@ -70,7 +71,7 @@ import EdicionCajas from './src/screens/EdicionCajas';
 import DepositosMenu from './src/screens/DepositosMenu';
 import SubirDeposito from './src/screens/SubirDeposito';
 import RevisarDepositos from './src/screens/RevisarDepositos';
-// ✅ NUEVA: CUADRE DE CAJA
+// âœ… NUEVA: CUADRE DE CAJA
 import CuadreCajas from './src/screens/CuadreCajas';
 // NUEVOS: Ingresos Oficinas
 import IngresoOficinaTola from './src/screens/IngresoOficinaTola';
@@ -106,10 +107,10 @@ import ReporteAusencias from './src/screens/ReporteAusencias';
 
 // Usuarios
 import CrearCliente from './src/screens/CrearCliente';
-import CambiarContraseña from './src/screens/CambiarContraseña';
+import CambiarContraseÃ±a from './src/screens/CambiarContraseÃ±a';
 
 // ============================================
-// 🔌 DESCONEXIONES/RECONEXIONES
+// ðŸ”Œ DESCONEXIONES/RECONEXIONES
 // ============================================
 import DesconexionesMenu from './src/screens/DesconexionesMenu';
 import RegistrarDesconexion from './src/screens/RegistrarDesconexion';
@@ -118,7 +119,7 @@ import Ejecucion from './src/screens/Ejecucion';
 import BuscarDesRec from './src/screens/BuscarDesRec';
 
 // ============================================
-// 📄 SOLICITAR RECIBO
+// ðŸ“„ SOLICITAR RECIBO
 // ============================================
 import SolicitarReciboMenu from './src/screens/SolicitarReciboMenu';
 import SolicitarRecibo from './src/screens/SolicitarRecibo';
@@ -127,7 +128,7 @@ import DescargarRecibo from './src/screens/DescargarRecibo';
 import SolicitudesDenegadas from './src/screens/SolicitudesDenegadas';
 
 // ============================================
-// 📦 RECUPERACIÓN DE EQUIPOS
+// ðŸ“¦ RECUPERACIÃ“N DE EQUIPOS
 // ============================================
 import RecuperacionMenu from './src/screens/RecuperacionMenu';
 import SubirOrden from './src/screens/SubirOrden';
@@ -139,7 +140,7 @@ import RevisarOrdenes from './src/screens/RevisarOrdenes';
 const Stack = createStackNavigator();
 
 // ============================================
-// 🎨 NAVEGADOR CON TEMA
+// ðŸŽ¨ NAVEGADOR CON TEMA
 // ============================================
 const ThemedNavigation = () => {
   const { theme } = useTheme();
@@ -165,49 +166,50 @@ const ThemedNavigation = () => {
           headerStyle: { backgroundColor: '#6C5CE7' },
           headerTintColor: '#FFFFFF',
           headerTitleStyle: { fontWeight: 'bold' },
-          headerTitle: 'RA²P',
+          headerTitle: 'RAÂ²P',
         }}
       >
         <Stack.Screen name="RoleSelection" component={RoleSelection} options={{ headerShown: false }} />
         <Stack.Screen name="Login" component={Login} options={{ headerShown: false }} />
-        <Stack.Screen name="MenuPrincipal" component={MenuPrincipal} options={{ title: 'RA²P', headerLeft: null }} />
+        <Stack.Screen name="MenuPrincipal" component={MenuPrincipal} options={{ title: 'RAÂ²P', headerLeft: null }} />
         
-        <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ title: '📊 Dashboard' }} />
-        <Stack.Screen name="Notificaciones" component={NotificacionesScreen} options={{ title: '🔔 Notificaciones' }} />
+        <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'ðŸ“Š Dashboard' }} />
+        <Stack.Screen name="Ajustes" component={AjustesScreen} options={{ title: '⚙️ Ajustes' }} />
+        <Stack.Screen name="Notificaciones" component={NotificacionesScreen} options={{ title: 'ðŸ”” Notificaciones' }} />
         
         <Stack.Screen name="RegistroVisita" component={RegistroVisita} options={{ title: 'Registrar Visita' }} />
-        <Stack.Screen name="GestionUsuarios" component={GestionUsuarios} options={{ title: 'Gestión de Usuarios' }} />
+        <Stack.Screen name="GestionUsuarios" component={GestionUsuarios} options={{ title: 'GestiÃ³n de Usuarios' }} />
         <Stack.Screen name="GestionHorarios" component={GestionHorarios} options={{ title: 'Horarios' }} />
         <Stack.Screen name="Alertas" component={Alertas} options={{ title: 'Alertas' }} />
 
         <Stack.Screen name="TransferenciasMenu" component={TransferenciasMenu} options={{ title: 'Transferencias' }} />
         <Stack.Screen name="SubirTransferencia" component={SubirTransferencia} options={{ title: 'Subir Transferencia' }} />
-        <Stack.Screen name="ConfirmacionTransferencias" component={ConfirmacionTransferencias} options={{ title: 'Confirmación' }} />
+        <Stack.Screen name="ConfirmacionTransferencias" component={ConfirmacionTransferencias} options={{ title: 'ConfirmaciÃ³n' }} />
         <Stack.Screen name="IngresoTransferencias" component={IngresoTransferencias} options={{ title: 'Ingreso Transferencias' }} />
         <Stack.Screen name="RevisionTransferencias" component={RevisionTransferencias} options={{ title: 'Revisar Transferencias' }} />
         
-        {/* 🆕 NUEVA PANTALLA: TRANSFERENCIAS DENEGADAS */}
-        <Stack.Screen name="TransferenciasDenegadas" component={TransferenciasDenegadas} options={{ title: '❌ Transferencias Denegadas' }} />
+        {/* ðŸ†• NUEVA PANTALLA: TRANSFERENCIAS DENEGADAS */}
+        <Stack.Screen name="TransferenciasDenegadas" component={TransferenciasDenegadas} options={{ title: 'âŒ Transferencias Denegadas' }} />
 
         <Stack.Screen name="ServiciosMenu" component={ServiciosMenu} options={{ title: 'Servicios' }} />
         <Stack.Screen name="TomarServicio" component={TomarServicio} options={{ title: 'Tomar Servicio' }} />
-        <Stack.Screen name="EjecucionServicio" component={EjecucionServicio} options={{ title: 'Ejecución' }} />
-        <Stack.Screen name="RetroalimentacionServicio" component={RetroalimentacionServicio} options={{ title: 'Retroalimentación' }} />
+        <Stack.Screen name="EjecucionServicio" component={EjecucionServicio} options={{ title: 'EjecuciÃ³n' }} />
+        <Stack.Screen name="RetroalimentacionServicio" component={RetroalimentacionServicio} options={{ title: 'RetroalimentaciÃ³n' }} />
         <Stack.Screen name="RevisionServicios" component={RevisionServicios} options={{ title: 'Revisar Servicios' }} />
-        <Stack.Screen name="BuscarServicio" component={BuscarServicio} options={{ title: '🔍 Buscar Servicio' }} />
-        <Stack.Screen name="ServiciosGestion" component={ServiciosGestion} options={{ title: '📤 Servicios Gestión' }} />
-        <Stack.Screen name="RevisionGestion" component={RevisionGestion} options={{ title: '📊 Revisión Gestión' }} />
+        <Stack.Screen name="BuscarServicio" component={BuscarServicio} options={{ title: 'ðŸ” Buscar Servicio' }} />
+        <Stack.Screen name="ServiciosGestion" component={ServiciosGestion} options={{ title: 'ðŸ“¤ Servicios GestiÃ³n' }} />
+        <Stack.Screen name="RevisionGestion" component={RevisionGestion} options={{ title: 'ðŸ“Š RevisiÃ³n GestiÃ³n' }} />
 
         <Stack.Screen name="CajasMenu" component={CajasMenu} options={{ title: 'Cajas' }} />
         <Stack.Screen name="IngresoCaja" component={IngresoCaja} options={{ title: 'Ingreso de Caja' }} />
         <Stack.Screen name="SaldosDisponibles" component={SaldosDisponibles} options={{ title: 'Saldos' }} />
         <Stack.Screen name="DetalleSaldo" component={DetalleSaldo} options={{ title: 'Detalle Saldo' }} />
-        <Stack.Screen name="EdicionCajas" component={EdicionCajas} options={{ title: 'Edición Cajas' }} />
-        <Stack.Screen name="DepositosMenu" component={DepositosMenu} options={{ title: 'Depósitos' }} />
-        <Stack.Screen name="SubirDeposito" component={SubirDeposito} options={{ title: 'Subir Depósito' }} />
-        <Stack.Screen name="RevisarDepositos" component={RevisarDepositos} options={{ title: 'Revisar Depósitos' }} />
+        <Stack.Screen name="EdicionCajas" component={EdicionCajas} options={{ title: 'EdiciÃ³n Cajas' }} />
+        <Stack.Screen name="DepositosMenu" component={DepositosMenu} options={{ title: 'DepÃ³sitos' }} />
+        <Stack.Screen name="SubirDeposito" component={SubirDeposito} options={{ title: 'Subir DepÃ³sito' }} />
+        <Stack.Screen name="RevisarDepositos" component={RevisarDepositos} options={{ title: 'Revisar DepÃ³sitos' }} />
         
-        {/* 🆕 NUEVA PANTALLA: CUADRE DE CAJA */}
+        {/* ðŸ†• NUEVA PANTALLA: CUADRE DE CAJA */}
 <Stack.Screen name="CuadreCajas" component={CuadreCajas} options={{ headerShown: false }} />
 
         {/* NUEVOS: INGRESOS OFICINAS */}
@@ -224,7 +226,7 @@ const ThemedNavigation = () => {
         <Stack.Screen name="RevisionBodegas" component={RevisionBodegas} options={{ title: 'Revisar Bodegas' }} />
 
         <Stack.Screen name="MapasMenu" component={MapasMenu} options={{ title: 'Mapas' }} />
-        <Stack.Screen name="MapaAnalisis" component={MapaAnalisis} options={{ title: 'Mapa Análisis' }} />
+        <Stack.Screen name="MapaAnalisis" component={MapaAnalisis} options={{ title: 'Mapa AnÃ¡lisis' }} />
         <Stack.Screen name="MapaReal" component={MapaReal} options={{ title: 'Mapa Real' }} />
         <Stack.Screen name="MapaKMZ" component={MapaKMZ} options={{ title: 'KMZ' }} />
 
@@ -238,36 +240,36 @@ const ThemedNavigation = () => {
         <Stack.Screen name="ReporteAusencias" component={ReporteAusencias} options={{ title: 'Reporte Ausencias' }} />
 
         <Stack.Screen name="UsuarioNuevoScreen" component={CrearCliente} options={{ title: 'Crear Usuario' }} />
-        <Stack.Screen name="CambiarContraseña" component={CambiarContraseña} options={{ title: 'Cambiar Contraseña' }} />
+        <Stack.Screen name="CambiarContraseÃ±a" component={CambiarContraseÃ±a} options={{ title: 'Cambiar ContraseÃ±a' }} />
 
         {/* DESCONEXIONES/RECONEXIONES */}
-        <Stack.Screen name="DesconexionesMenu" component={DesconexionesMenu} options={{ title: '🔌 Desconexiones/Reconexiones' }} />
-        <Stack.Screen name="RegistrarDesconexion" component={RegistrarDesconexion} options={{ title: '1️⃣ Registrar Desconexión' }} />
-        <Stack.Screen name="RegistrarReconexion" component={RegistrarReconexion} options={{ title: '2️⃣ Registrar Reconexión' }} />
-        <Stack.Screen name="Ejecucion" component={Ejecucion} options={{ title: '3️⃣ Ejecución' }} />
-        <Stack.Screen name="BuscarDesRec" component={BuscarDesRec} options={{ title: '4️⃣ Buscar Des/Rec' }} />
+        <Stack.Screen name="DesconexionesMenu" component={DesconexionesMenu} options={{ title: 'ðŸ”Œ Desconexiones/Reconexiones' }} />
+        <Stack.Screen name="RegistrarDesconexion" component={RegistrarDesconexion} options={{ title: '1ï¸âƒ£ Registrar DesconexiÃ³n' }} />
+        <Stack.Screen name="RegistrarReconexion" component={RegistrarReconexion} options={{ title: '2ï¸âƒ£ Registrar ReconexiÃ³n' }} />
+        <Stack.Screen name="Ejecucion" component={Ejecucion} options={{ title: '3ï¸âƒ£ EjecuciÃ³n' }} />
+        <Stack.Screen name="BuscarDesRec" component={BuscarDesRec} options={{ title: '4ï¸âƒ£ Buscar Des/Rec' }} />
 
         {/* SOLICITAR RECIBO */}
-        <Stack.Screen name="SolicitarReciboMenu" component={SolicitarReciboMenu} options={{ title: '📄 Solicitar Recibo' }} />
-        <Stack.Screen name="SolicitarRecibo" component={SolicitarRecibo} options={{ title: '📝 Solicitar Recibo' }} />
-        <Stack.Screen name="SubirRecibo" component={SubirRecibo} options={{ title: '📤 Subir Recibo' }} />
-        <Stack.Screen name="DescargarRecibo" component={DescargarRecibo} options={{ title: '📥 Descargar Recibo' }} />
+        <Stack.Screen name="SolicitarReciboMenu" component={SolicitarReciboMenu} options={{ title: 'ðŸ“„ Solicitar Recibo' }} />
+        <Stack.Screen name="SolicitarRecibo" component={SolicitarRecibo} options={{ title: 'ðŸ“ Solicitar Recibo' }} />
+        <Stack.Screen name="SubirRecibo" component={SubirRecibo} options={{ title: 'ðŸ“¤ Subir Recibo' }} />
+        <Stack.Screen name="DescargarRecibo" component={DescargarRecibo} options={{ title: 'ðŸ“¥ Descargar Recibo' }} />
         <Stack.Screen name="SolicitudesDenegadas" component={SolicitudesDenegadas} options={{ title: 'Solicitudes Denegadas' }} />
 
-        {/* RECUPERACIÓN DE EQUIPOS */}
-        <Stack.Screen name="RecuperacionMenu" component={RecuperacionMenu} options={{ title: '📦 Recuperación de Equipos' }} />
-        <Stack.Screen name="SubirOrden" component={SubirOrden} options={{ title: '📤 Subir Orden' }} />
-        <Stack.Screen name="EjecutarOrden" component={EjecutarOrden} options={{ title: '⚙️ Ejecutar Orden' }} />
-        <Stack.Screen name="PendientesRetirar" component={PendientesRetirar} options={{ title: '⏳ Pendientes por Retirar' }} />
-        <Stack.Screen name="Retirados" component={Retirados} options={{ title: '✅ Retirados' }} />
-        <Stack.Screen name="RevisarOrdenes" component={RevisarOrdenes} options={{ title: '📋 Revisar Órdenes' }} />
+        {/* RECUPERACIÃ“N DE EQUIPOS */}
+        <Stack.Screen name="RecuperacionMenu" component={RecuperacionMenu} options={{ title: 'ðŸ“¦ RecuperaciÃ³n de Equipos' }} />
+        <Stack.Screen name="SubirOrden" component={SubirOrden} options={{ title: 'ðŸ“¤ Subir Orden' }} />
+        <Stack.Screen name="EjecutarOrden" component={EjecutarOrden} options={{ title: 'âš™ï¸ Ejecutar Orden' }} />
+        <Stack.Screen name="PendientesRetirar" component={PendientesRetirar} options={{ title: 'â³ Pendientes por Retirar' }} />
+        <Stack.Screen name="Retirados" component={Retirados} options={{ title: 'âœ… Retirados' }} />
+        <Stack.Screen name="RevisarOrdenes" component={RevisarOrdenes} options={{ title: 'ðŸ“‹ Revisar Ã“rdenes' }} />
       </Stack.Navigator>
     </NavigationContainer>
   );
 };
 
 // ============================================
-// 🚀 INICIALIZADOR DE APP CON SINCRONIZACIÓN Y UBICACIÓN
+// ðŸš€ INICIALIZADOR DE APP CON SINCRONIZACIÃ“N Y UBICACIÃ“N
 // ============================================
 const AppInitializer = ({ children }) => {
   const { user } = useAuth();
@@ -278,33 +280,33 @@ const AppInitializer = ({ children }) => {
     const inicializarApp = async () => {
       try {
         await initDatabase();
-        console.log('✅ Base de datos local inicializada');
+        console.log('âœ… Base de datos local inicializada');
         
         if (user) {
-          console.log('👤 Usuario autenticado:', user.email);
+          console.log('ðŸ‘¤ Usuario autenticado:', user.email);
           
-          // 🔄 Sincronización automática (solo en nativo)
+          // ðŸ”„ SincronizaciÃ³n automÃ¡tica (solo en nativo)
           if (Platform.OS !== 'web') {
-            console.log('🔄 Iniciando sincronización automática...');
+            console.log('ðŸ”„ Iniciando sincronizaciÃ³n automÃ¡tica...');
             syncUnsubscribeRef.current = await iniciarSincronizacionAutomatica((result) => {
               if (result.sincronizados > 0) {
-                console.log(`✅ ${result.sincronizados} elementos sincronizados`);
+                console.log(`âœ… ${result.sincronizados} elementos sincronizados`);
               }
             });
           } else {
-            console.log('🌐 Sincronización automática: no disponible en web');
+            console.log('ðŸŒ SincronizaciÃ³n automÃ¡tica: no disponible en web');
           }
           
-          // 📍 Iniciar ubicación en tiempo real (solo en nativo)
+          // ðŸ“ Iniciar ubicaciÃ³n en tiempo real (solo en nativo)
           if (Platform.OS !== 'web') {
-            console.log('📍 Iniciando ubicación en tiempo real...');
+            console.log('ðŸ“ Iniciando ubicaciÃ³n en tiempo real...');
             locationWatchIdRef.current = await iniciarSeguimientoUbicacion();
           } else {
-            console.log('🌐 Ubicación en tiempo real: no disponible en web (usar geolocation manual)');
+            console.log('ðŸŒ UbicaciÃ³n en tiempo real: no disponible en web (usar geolocation manual)');
           }
         }
       } catch (error) {
-        console.error('❌ Error al inicializar app:', error);
+        console.error('âŒ Error al inicializar app:', error);
       }
     };
     
@@ -318,7 +320,7 @@ const AppInitializer = ({ children }) => {
         detenerSincronizacionAutomatica();
         detenerSeguimientoUbicacion();
       } else {
-        console.log('🌐 Limpieza de servicios web completada');
+        console.log('ðŸŒ Limpieza de servicios web completada');
       }
     };
   }, [user]);
@@ -327,11 +329,11 @@ const AppInitializer = ({ children }) => {
 };
 
 // ============================================
-// 🏠 APP PRINCIPAL
+// ðŸ  APP PRINCIPAL
 // ============================================
 export default function App() {
   useEffect(() => {
-    // 📱 Notificaciones (solo en nativo)
+    // ðŸ“± Notificaciones (solo en nativo)
     let subscription = null;
     let responseSubscription = null;
 
@@ -342,17 +344,17 @@ export default function App() {
         responseSubscription = result.responseSubscription;
       }
     } else {
-      console.log('🌐 Notificaciones: no disponibles en web');
+      console.log('ðŸŒ Notificaciones: no disponibles en web');
       if ('Notification' in window && Notification.permission === 'granted') {
-        console.log('🌐 Notificaciones web disponibles');
+        console.log('ðŸŒ Notificaciones web disponibles');
       }
     }
     
-    // ✅ Verificar actualizaciones OTA al iniciar (solo en nativo)
+    // âœ… Verificar actualizaciones OTA al iniciar (solo en nativo)
     if (Platform.OS !== 'web') {
       checkUpdateOnStart();
     } else {
-      console.log('🌐 OTA updates: no disponibles en web');
+      console.log('ðŸŒ OTA updates: no disponibles en web');
     }
     
     return () => {
