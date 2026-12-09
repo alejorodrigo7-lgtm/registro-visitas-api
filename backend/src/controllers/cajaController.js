@@ -1438,3 +1438,73 @@ exports.getIngresosVsEgresos = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// GET /api/caja/egresos-detalle
+// Devuelve cada egreso individual con motivo y observacion
+// ============================================
+exports.getEgresosDetalle = async (req, res) => {
+  try {
+    const { fechaInicio, fechaFin, zona } = req.query;
+
+    if (!fechaInicio || !fechaFin) {
+      return res.status(400).json({
+        success: false,
+        message: 'fechaInicio y fechaFin son requeridos',
+      });
+    }
+
+    const filter = { fecha: { $gte: fechaInicio, $lte: fechaFin } };
+    if (zona && ['TOLA', 'CHILIBULO', 'MAGDALENA'].includes(zona.toUpperCase())) {
+      filter.zona = zona.toUpperCase();
+    }
+
+    const cuadres = await CuadreCaja.find(filter).lean();
+
+    const detalle = [];
+    cuadres.forEach(cuadre => {
+      (cuadre.pagos || []).forEach(pago => {
+        detalle.push({
+          fecha: pago.fecha || cuadre.fecha,
+          fechaCuadre: cuadre.fecha,
+          zona: cuadre.zona,
+          motivo: pago.motivoEgreso || 'SIN MOTIVO',
+          observacion: pago.descripcion || '',
+          monto: Number(pago.monto) || 0,
+          imagen: pago.imagen || '',
+          usuario: pago.usuario || null,
+        });
+      });
+    });
+
+    // Ordenar por fecha descendente
+    detalle.sort((a, b) => new Date(b.fecha) - new Date(a.fecha));
+
+    // Totales
+    const totalMonto = detalle.reduce((sum, d) => sum + d.monto, 0);
+    const totalCount = detalle.length;
+
+    // Totales por zona
+    const porZona = { TOLA: 0, CHILIBULO: 0, MAGDALENA: 0 };
+    detalle.forEach(d => {
+      if (porZona[d.zona] !== undefined) porZona[d.zona] += d.monto;
+    });
+
+    res.json({
+      success: true,
+      data: {
+        fechaInicio,
+        fechaFin,
+        zonaFiltro: zona || 'TODAS',
+        detalle,
+        totalMonto,
+        totalCount,
+        porZona,
+      },
+    });
+  } catch (error) {
+    console.error('Error en getEgresosDetalle:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
