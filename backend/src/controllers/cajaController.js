@@ -1275,13 +1275,107 @@ exports.getIngresosVsEgresos = async (req, res) => {
       });
     }
 
+    // Cargar modelos necesarios
+    const Visita = require('../models/Visita');
+    const Transferencia = require('../models/Transferencia');
+    const IngresoOficina = require('../models/IngresoOficina');
+    const IngresoMensualManual = require('../models/IngresoMensualManual');
+
+    // Mapeo de barrio a zona (igual que ingresoMensualController)
+    const MAPA_BARRIOS = {
+      'TOLA': ['TOLA 1', 'TOLA 2', 'LOMA GRANDE', 'EL DORADO'],
+      'SAN JOSE DE CHILIBULO': ['SAN JOSE DE CHILIBULO', 'CHILIBULO'],
+      'MAGDALENA': ['SANTA ANA', 'MAGDALENA', 'LA MAGDALENA', 'ATAHUALPA OCCIDENTAL', 'ATAHULPA OCCIDENTAL'],
+    };
+    const ZONAS_INGRESO = ['TOLA', 'SAN JOSE DE CHILIBULO', 'MAGDALENA'];
+    const normalizar = (s) => String(s || '').trim().toUpperCase();
+    const zonaDeBarrio = (barrio) => {
+      const b = normalizar(barrio);
+      if (!b) return null;
+      for (const zona of ZONAS_INGRESO) {
+        for (const key of MAPA_BARRIOS[zona]) {
+          if (b === key || b.includes(key) || key.includes(b)) return zona;
+        }
+      }
+      return null;
+    };
+
+    // Detectar si el rango es un mes completo
+    const fechaIni = new Date(fechaInicio + 'T00:00:00.000Z');
+    const fechaFinD = new Date(fechaFin + 'T23:59:59.999Z');
+    const esMesCompleto =
+      fechaIni.getUTCDate() === 1 &&
+      fechaIni.getUTCMonth() === fechaFinD.getUTCMonth() &&
+      fechaIni.getUTCFullYear() === fechaFinD.getUTCFullYear() &&
+      fechaFinD.getUTCDate() === new Date(fechaIni.getUTCFullYear(), fechaIni.getUTCMonth() + 1, 0).getDate();
+
+    // Acumuladores de ingresos por zona (nombres del ingreso mensual)
+    const acumIng = {};
+    ZONAS_INGRESO.forEach(z => {
+      acumIng[z] = { cobrosVisitas: 0, transferencias: 0, oficinaTola: 0, otrasOficinas: 0, total: 0 };
+    });
+
+    if (esMesCompleto) {
+      // Usar el ingreso mensual manual
+      const mes = fechaIni.getUTCMonth() + 1;
+      const anio = fechaIni.getUTCFullYear();
+      const manual = await IngresoMensualManual.findOne({ mes, anio }).lean();
+      if (manual && manual.zonas) {
+        manual.zonas.forEach(z => {
+          const zn = normalizar(z.zona);
+          if (acumIng[zn]) {
+            acumIng[zn].cobrosVisitas = Number(z.cobrosVisitas) || 0;
+            acumIng[zn].transferencias = Number(z.transferencias) || 0;
+            acumIng[zn].oficinaTola = Number(z.oficinaTola) || 0;
+            acumIng[zn].otrasOficinas = Number(z.otrasOficinas) || 0;
+            acumIng[zn].total = Number(z.totalZona) || 0;
+          }
+        });
+      }
+    } else {
+      // Calcular por días desde las fuentes
+      const visitas = await Visita.find({ fecha: { $gte: fechaIni, $lte: fechaFinD } })
+        .select('monto barrio').lean();
+      visitas.forEach(v => {
+        const zona = zonaDeBarrio(v.barrio);
+        if (zona) acumIng[zona].cobrosVisitas += Number(v.monto) || 0;
+      });
+
+      const transferencias = await Transferencia.find({
+        fechaTransferencia: { $gte: fechaIni, $lte: fechaFinD },
+        estado: { $ne: 'DENEGADA' },
+      }).select('valor zonaSector').lean();
+      transferencias.forEach(t => {
+        const zona = normalizar(t.zonaSector);
+        if (acumIng[zona]) acumIng[zona].transferencias += Number(t.valor) || 0;
+      });
+
+      const ingresosOf = await IngresoOficina.find({
+        fecha: { $gte: fechaIni, $lte: fechaFinD },
+      }).select('tipo valor zonaSector').lean();
+      ingresosOf.forEach(i => {
+        const valor = Number(i.valor) || 0;
+        if (i.tipo === 'tola') {
+          acumIng['TOLA'].oficinaTola += valor;
+        } else if (i.tipo === 'otra') {
+          const zona = normalizar(i.zonaSector);
+          if (acumIng[zona]) acumIng[zona].otrasOficinas += valor;
+        }
+      });
+
+      ZONAS_INGRESO.forEach(z => {
+        acumIng[z].total = acumIng[z].cobrosVisitas + acumIng[z].transferencias + acumIng[z].oficinaTola + acumIng[z].otrasOficinas;
+      });
+    }
+
+    // Egresos desde CuadreCaja
     const cuadres = await CuadreCaja.find({
       fecha: { $gte: fechaInicio, $lte: fechaFin },
     }).lean();
 
-    const zonas = ['TOLA', 'CHILIBULO', 'MAGDALENA'];
+    const zonasCaja = ['TOLA', 'CHILIBULO', 'MAGDALENA'];
     const resultado = {};
-    zonas.forEach(z => {
+    zonasCaja.forEach(z => {
       resultado[z] = {
         ingresos: { total: 0, count: 0 },
         egresos: { total: 0, count: 0 },
@@ -1290,30 +1384,41 @@ exports.getIngresosVsEgresos = async (req, res) => {
       };
     });
 
-    let granIngresos = 0;
-    let granEgresos = 0;
+    // Mapeo: nombre del cuadre -> nombre del ingreso mensual
+    const MAPA_INGRESO_A_CAJA = {
+      'TOLA': 'TOLA',
+      'SAN JOSE DE CHILIBULO': 'CHILIBULO',
+      'MAGDALENA': 'MAGDALENA',
+    };
 
+    // Asignar ingresos
+    ZONAS_INGRESO.forEach(zIng => {
+      const zCaja = MAPA_INGRESO_A_CAJA[zIng];
+      if (resultado[zCaja]) {
+        resultado[zCaja].ingresos.total = acumIng[zIng].total;
+        resultado[zCaja].ingresos.count = 1; // indicador de que hay dato
+      }
+    });
+
+    // Asignar egresos
     cuadres.forEach(cuadre => {
       const zona = cuadre.zona;
       if (!resultado[zona]) return;
-
       resultado[zona].totalCuadres++;
-
-      (cuadre.ingresos || []).forEach(ing => {
-        const monto = Number(ing.monto) || 0;
-        resultado[zona].ingresos.total += monto;
-        resultado[zona].ingresos.count++;
-        granIngresos += monto;
-      });
-
       (cuadre.pagos || []).forEach(pago => {
         const monto = Number(pago.monto) || 0;
         resultado[zona].egresos.total += monto;
         resultado[zona].egresos.count++;
-        granEgresos += monto;
       });
+    });
 
-      resultado[zona].balance = resultado[zona].ingresos.total - resultado[zona].egresos.total;
+    // Calcular balance
+    let granIngresos = 0;
+    let granEgresos = 0;
+    Object.keys(resultado).forEach(z => {
+      resultado[z].balance = resultado[z].ingresos.total - resultado[z].egresos.total;
+      granIngresos += resultado[z].ingresos.total;
+      granEgresos += resultado[z].egresos.total;
     });
 
     res.json({
@@ -1321,6 +1426,7 @@ exports.getIngresosVsEgresos = async (req, res) => {
       data: {
         fechaInicio,
         fechaFin,
+        esMesCompleto,
         zonas: resultado,
         granIngresos,
         granEgresos,
