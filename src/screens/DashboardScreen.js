@@ -41,6 +41,10 @@ const DashboardScreen = ({ navigation }) => {
 
   const [stats, setStats] = useState({
     egresosPorSector: {},
+    ingresosVsEgresos: {},
+    granIngresos: 0,
+    granEgresos: 0,
+    granBalance: 0,
     totalEgresos: 0,
     totalOrdenes: 0,
     ordenesAsignadas: 0,
@@ -215,6 +219,25 @@ const DashboardScreen = ({ navigation }) => {
         }
       } catch (e) {
         console.log("Error cargando egresos:", e.message);
+      }
+
+
+      // Cargar ingresos vs egresos
+      let ingresosVsEgresos = {};
+      let granIngresos = 0;
+      let granEgresos = 0;
+      let granBalance = 0;
+      try {
+        const urlBalance = "/cajas/ingresos-vs-egresos?fechaInicio=" + fechaInicioStr + "&fechaFin=" + fechaFinStr;
+        const balanceRes = await api.get(urlBalance);
+        if (balanceRes.data.success) {
+          ingresosVsEgresos = balanceRes.data.data.zonas || {};
+          granIngresos = balanceRes.data.data.granIngresos || 0;
+          granEgresos = balanceRes.data.data.granEgresos || 0;
+          granBalance = balanceRes.data.data.granBalance || 0;
+        }
+      } catch (e) {
+        console.log("Error cargando balance:", e.message);
       }
 
 
@@ -761,6 +784,10 @@ const DashboardScreen = ({ navigation }) => {
       setStats({
         egresosPorSector,
         totalEgresos,
+        ingresosVsEgresos,
+        granIngresos,
+        granEgresos,
+        granBalance,
         totalOrdenes,
         ordenesAsignadas: asignadas.data.data?.length || 0,
         ordenesNoRetirado: noRetirado.data.data?.length || 0,
@@ -1083,6 +1110,23 @@ const DashboardScreen = ({ navigation }) => {
         });
         break;
 
+      case 'balance':
+        reporte += '📊 INGRESOS VS EGRESOS' + String.fromCharCode(10);
+        reporte += '====================================' + String.fromCharCode(10);
+        reporte += '💰 GRAN TOTAL:' + String.fromCharCode(10);
+        reporte += '- Ingresos: $' + (stats.granIngresos || 0).toFixed(2) + String.fromCharCode(10);
+        reporte += '- Egresos: $' + (stats.granEgresos || 0).toFixed(2) + String.fromCharCode(10);
+        reporte += '- Balance: $' + (stats.granBalance || 0).toFixed(2) + String.fromCharCode(10, 10);
+
+        ['TOLA', 'CHILIBULO', 'MAGDALENA'].forEach((zona) => {
+          const data = stats.ingresosVsEgresos?.[zona] || { ingresos: { total: 0, count: 0 }, egresos: { total: 0, count: 0 }, balance: 0, totalCuadres: 0 };
+          reporte += '📍 ' + zona + String.fromCharCode(10);
+          reporte += '  • Ingresos: $' + (data.ingresos?.total || 0).toFixed(2) + ' (' + (data.ingresos?.count || 0) + ' movs)' + String.fromCharCode(10);
+          reporte += '  • Egresos: $' + (data.egresos?.total || 0).toFixed(2) + ' (' + (data.egresos?.count || 0) + ' movs)' + String.fromCharCode(10);
+          reporte += '  • Balance: $' + (data.balance || 0).toFixed(2) + String.fromCharCode(10, 10);
+        });
+        break;
+
       case 'transferencias':
         reporte += `🔄 TRANSFERENCIAS\n`;
         reporte += `====================================\n`;
@@ -1247,6 +1291,7 @@ const DashboardScreen = ({ navigation }) => {
   const getTituloReporte = (tipo) => {
     const titulos = {
       'visitas': 'Visitas',
+      'balance': 'Ingresos vs Egresos',
       'egresos': 'Egresos por Sector',
       'cajas': 'Caja / Depósitos',
       'transferencias': 'Transferencias',
@@ -1634,6 +1679,48 @@ const DashboardScreen = ({ navigation }) => {
           </View>
         );
 
+      case 'balance':
+        return (
+          <View style={styles.vistaContainer}>
+            <View style={styles.vistaHeader}>
+              <Text style={styles.vistaTitle}>📊 Ingresos vs Egresos</Text>
+              <EmailButton tipo="balance" />
+            </View>
+
+            <View style={styles.subSection}>
+              <Text style={styles.subSectionTitle}>💰 Gran Total</Text>
+              <StatRow label="Ingresos" value={'$' + (stats.granIngresos || 0).toFixed(2)} icon="arrow-up-circle-outline" color="#27AE60" />
+              <StatRow label="Egresos" value={'$' + (stats.granEgresos || 0).toFixed(2)} icon="arrow-down-circle-outline" color="#E74C3C" />
+              <StatRow label="Balance" value={'$' + (stats.granBalance || 0).toFixed(2)} icon="wallet-outline" color={(stats.granBalance || 0) >= 0 ? '#27AE60' : '#E74C3C'} />
+            </View>
+
+            {['TOLA', 'CHILIBULO', 'MAGDALENA'].map((zona) => {
+              const data = stats.ingresosVsEgresos?.[zona] || { ingresos: { total: 0, count: 0 }, egresos: { total: 0, count: 0 }, balance: 0, totalCuadres: 0 };
+              return (
+                <View key={zona} style={styles.subSection}>
+                  <Text style={styles.subSectionTitle}>📍 {zona} ({data.totalCuadres} cuadres)</Text>
+                  <View style={styles.balanceRow}>
+                    <View style={styles.balanceCol}>
+                      <Text style={styles.balanceLabel}>Ingresos</Text>
+                      <Text style={styles.balanceIngreso}>{'$' + (data.ingresos?.total || 0).toFixed(2)}</Text>
+                      <Text style={styles.balanceCount}>{data.ingresos?.count || 0} movs</Text>
+                    </View>
+                    <View style={styles.balanceCol}>
+                      <Text style={styles.balanceLabel}>Egresos</Text>
+                      <Text style={styles.balanceEgreso}>{'$' + (data.egresos?.total || 0).toFixed(2)}</Text>
+                      <Text style={styles.balanceCount}>{data.egresos?.count || 0} movs</Text>
+                    </View>
+                    <View style={styles.balanceCol}>
+                      <Text style={styles.balanceLabel}>Balance</Text>
+                      <Text style={[styles.balanceTotal, { color: (data.balance || 0) >= 0 ? '#27AE60' : '#E74C3C' }]}>{'$' + (data.balance || 0).toFixed(2)}</Text>
+                    </View>
+                  </View>
+                </View>
+              );
+            })}
+          </View>
+        );
+
       case 'recibos':
         return (
           <View style={styles.vistaContainer}>
@@ -1757,6 +1844,14 @@ const DashboardScreen = ({ navigation }) => {
         >
           <Ionicons name="trending-down-outline" size={16} color={subMenuActual === 'egresos' ? '#6C5CE7' : '#636E72'} />
           <Text style={[styles.subMenuItemText, subMenuActual === 'egresos' && styles.subMenuItemTextActive]}>Egresos</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.subMenuItem, subMenuActual === 'balance' && styles.subMenuItemActive]}
+          onPress={() => setSubMenuActual('balance')}
+        >
+          <Ionicons name="analytics-outline" size={16} color={subMenuActual === 'balance' ? '#6C5CE7' : '#636E72'} />
+          <Text style={[styles.subMenuItemText, subMenuActual === 'balance' && styles.subMenuItemTextActive]}>Balance</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -2215,6 +2310,42 @@ const styles = StyleSheet.create({
     fontSize: 13,
     fontWeight: '700',
     color: '#E74C3C',
+  },
+  balanceRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    marginTop: 8,
+  },
+  balanceCol: {
+    flex: 1,
+    alignItems: 'center',
+    paddingHorizontal: 4,
+  },
+  balanceLabel: {
+    fontSize: 11,
+    color: '#636E72',
+    fontWeight: '600',
+    marginBottom: 4,
+    textTransform: 'uppercase',
+  },
+  balanceIngreso: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#27AE60',
+  },
+  balanceEgreso: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#E74C3C',
+  },
+  balanceTotal: {
+    fontSize: 14,
+    fontWeight: '700',
+  },
+  balanceCount: {
+    fontSize: 10,
+    color: '#95A5A6',
+    marginTop: 2,
   },
   emailButton: {
     flexDirection: 'row',
