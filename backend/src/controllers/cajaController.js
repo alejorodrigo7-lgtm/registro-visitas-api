@@ -1258,3 +1258,77 @@ exports.getEgresosPorSector = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// GET /api/caja/ingresos-vs-egresos
+// Comparativo de ingresos vs egresos por zona
+// ============================================
+exports.getIngresosVsEgresos = async (req, res) => {
+  try {
+    const { fechaInicio, fechaFin } = req.query;
+
+    if (!fechaInicio || !fechaFin) {
+      return res.status(400).json({
+        success: false,
+        message: 'fechaInicio y fechaFin son requeridos (YYYY-MM-DD)',
+      });
+    }
+
+    const cuadres = await CuadreCaja.find({
+      fecha: { $gte: fechaInicio, $lte: fechaFin },
+    }).lean();
+
+    const zonas = ['TOLA', 'CHILIBULO', 'MAGDALENA'];
+    const resultado = {};
+    zonas.forEach(z => {
+      resultado[z] = {
+        ingresos: { total: 0, count: 0 },
+        egresos: { total: 0, count: 0 },
+        balance: 0,
+        totalCuadres: 0,
+      };
+    });
+
+    let granIngresos = 0;
+    let granEgresos = 0;
+
+    cuadres.forEach(cuadre => {
+      const zona = cuadre.zona;
+      if (!resultado[zona]) return;
+
+      resultado[zona].totalCuadres++;
+
+      (cuadre.ingresos || []).forEach(ing => {
+        const monto = Number(ing.monto) || 0;
+        resultado[zona].ingresos.total += monto;
+        resultado[zona].ingresos.count++;
+        granIngresos += monto;
+      });
+
+      (cuadre.pagos || []).forEach(pago => {
+        const monto = Number(pago.monto) || 0;
+        resultado[zona].egresos.total += monto;
+        resultado[zona].egresos.count++;
+        granEgresos += monto;
+      });
+
+      resultado[zona].balance = resultado[zona].ingresos.total - resultado[zona].egresos.total;
+    });
+
+    res.json({
+      success: true,
+      data: {
+        fechaInicio,
+        fechaFin,
+        zonas: resultado,
+        granIngresos,
+        granEgresos,
+        granBalance: granIngresos - granEgresos,
+      },
+    });
+  } catch (error) {
+    console.error('Error en getIngresosVsEgresos:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

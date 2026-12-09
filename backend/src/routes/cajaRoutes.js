@@ -63,6 +63,9 @@ router.get('/resumen/:fecha', authorize('Jefe', 'Admin'), cajaController.getResu
 // Egresos agrupados por sector y motivo
 router.get('/egresos-por-sector', authorize('Jefe', 'Admin'), cajaController.getEgresosPorSector);
 
+// Ingresos vs Egresos por sector
+router.get('/ingresos-vs-egresos', authorize('Jefe', 'Admin'), cajaController.getIngresosVsEgresos);
+
 // 🗑️ ELIMINAR CUADRE - SOLO ADMIN (pendiente de implementar)
 // router.delete('/cuadre/:id', authorize('Admin'), cajaController.eliminarCuadre);
 
