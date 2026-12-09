@@ -1193,14 +1193,28 @@ const DashboardScreen = ({ navigation }) => {
       case 'detalle-egresos':
         reporte += '📋 DETALLE DE EGRESOS' + String.fromCharCode(10);
         reporte += '====================================' + String.fromCharCode(10);
-        reporte += '💰 Total: $' + (stats.totalEgresosDetalle || 0).toFixed(2) + ' (' + (stats.totalCountEgresosDetalle || 0) + ' egresos)' + String.fromCharCode(10, 10);
+        reporte += '💰 Total General: $' + (stats.totalEgresosDetalle || 0).toFixed(2) + ' (' + (stats.totalCountEgresosDetalle || 0) + ' egresos)' + String.fromCharCode(10, 10);
 
-        (stats.egresosDetalle || []).forEach((e) => {
-          reporte += '📅 ' + (e.fechaCuadre || e.fecha) + ' | 📍 ' + e.zona + String.fromCharCode(10);
-          reporte += '   Motivo: ' + e.motivo + String.fromCharCode(10);
-          reporte += '   Observación: ' + (e.observacion || '(sin observación)') + String.fromCharCode(10);
-          reporte += '   Monto: $' + e.monto.toFixed(2) + String.fromCharCode(10, 10);
+        ['TOLA', 'CHILIBULO', 'MAGDALENA'].forEach((zona) => {
+          const egresosZona = (stats.egresosDetalle || []).filter(e => e.zona === zona);
+          const totalZona = egresosZona.reduce((sum, e) => sum + (e.monto || 0), 0);
+
+          reporte += '📍 ' + zona + ' - Total: $' + totalZona.toFixed(2) + ' (' + egresosZona.length + ' egresos)' + String.fromCharCode(10);
+          reporte += '------------------------------------' + String.fromCharCode(10);
+
+          if (egresosZona.length === 0) {
+            reporte += '  (Sin egresos)' + String.fromCharCode(10, 10);
+          } else {
+            egresosZona.forEach((e) => {
+              reporte += '📅 ' + (e.fechaCuadre || e.fecha) + ' | ' + e.motivo + String.fromCharCode(10);
+              reporte += '   Obs: ' + (e.observacion || '(sin observacion)') + String.fromCharCode(10);
+              reporte += '   Monto: $' + e.monto.toFixed(2) + String.fromCharCode(10, 10);
+            });
+          }
         });
+
+        reporte += '====================================' + String.fromCharCode(10);
+        reporte += '💰 TOTAL GENERAL: $' + (stats.totalEgresosDetalle || 0).toFixed(2) + String.fromCharCode(10);
         break;
 
       case 'balance':
