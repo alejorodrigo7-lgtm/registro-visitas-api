@@ -207,7 +207,7 @@ const DashboardScreen = ({ navigation }) => {
       let egresosPorSector = {};
       let totalEgresos = 0;
       try {
-        const urlEgresos = "/caja/egresos-por-sector?fechaInicio=" + fechaInicioStr + "&fechaFin=" + fechaFinStr;
+        const urlEgresos = "/cajas/egresos-por-sector?fechaInicio=" + fechaInicioStr + "&fechaFin=" + fechaFinStr;
         const egresosRes = await api.get(urlEgresos);
         if (egresosRes.data.success) {
           egresosPorSector = egresosRes.data.data.zonas || {};
