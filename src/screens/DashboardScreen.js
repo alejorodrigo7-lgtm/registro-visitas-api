@@ -40,6 +40,8 @@ const DashboardScreen = ({ navigation }) => {
   const [tipoReporte, setTipoReporte] = useState('visitas');
 
   const [stats, setStats] = useState({
+    egresosPorSector: {},
+    totalEgresos: 0,
     totalOrdenes: 0,
     ordenesAsignadas: 0,
     ordenesNoRetirado: 0,
@@ -200,6 +202,21 @@ const DashboardScreen = ({ navigation }) => {
       const mes = new Date().getMonth();
       const fechaInicioStr = formatDateAPI(fechaInicio);
       const fechaFinStr = formatDateAPI(fechaFin);
+
+      // Cargar egresos por sector
+      let egresosPorSector = {};
+      let totalEgresos = 0;
+      try {
+        const urlEgresos = "/caja/egresos-por-sector?fechaInicio=" + fechaInicioStr + "&fechaFin=" + fechaFinStr;
+        const egresosRes = await api.get(urlEgresos);
+        if (egresosRes.data.success) {
+          egresosPorSector = egresosRes.data.data.zonas || {};
+          totalEgresos = egresosRes.data.data.granTotal || 0;
+        }
+      } catch (e) {
+        console.log("Error cargando egresos:", e.message);
+      }
+
 
       console.log('═══════════════════════════════════════');
       console.log(`📅 CARGANDO DASHBOARD`);
@@ -742,6 +759,8 @@ const DashboardScreen = ({ navigation }) => {
       // 14. ACTUALIZAR ESTADÍSTICAS
       // ============================================
       setStats({
+        egresosPorSector,
+        totalEgresos,
         totalOrdenes,
         ordenesAsignadas: asignadas.data.data?.length || 0,
         ordenesNoRetirado: noRetirado.data.data?.length || 0,
@@ -1043,6 +1062,27 @@ const DashboardScreen = ({ navigation }) => {
         reporte += `- Caja Cerrada: ${stats.cajaCerrada}\n`;
         reporte += `- Saldo Total: $${stats.saldoTotalCaja.toFixed(2)}\n`;
         break;
+      case 'egresos':
+        reporte += '💸 EGRESOS POR SECTOR' + String.fromCharCode(10);
+        reporte += '====================================' + String.fromCharCode(10);
+        reporte += '💰 GRAN TOTAL: $' + (stats.totalEgresos || 0).toFixed(2) + String.fromCharCode(10, 10);
+
+        ['TOLA', 'CHILIBULO', 'MAGDALENA'].forEach((zona) => {
+          const data = stats.egresosPorSector?.[zona] || { porMotivo: {}, totalEgresos: 0, totalCount: 0 };
+          reporte += '📍 ' + zona + String.fromCharCode(10);
+          reporte += '- Total: $' + (data.totalEgresos || 0).toFixed(2) + ' (' + (data.totalCount || 0) + ' egresos)' + String.fromCharCode(10);
+          const motivos = Object.entries(data.porMotivo || {});
+          if (motivos.length === 0) {
+            reporte += '  (Sin egresos en el rango)' + String.fromCharCode(10);
+          } else {
+            motivos.forEach(([motivo, m]) => {
+              reporte += '  • ' + motivo + ': ' + m.count + ' egresos - $' + m.total.toFixed(2) + String.fromCharCode(10);
+            });
+          }
+          reporte += String.fromCharCode(10);
+        });
+        break;
+
       case 'transferencias':
         reporte += `🔄 TRANSFERENCIAS\n`;
         reporte += `====================================\n`;
@@ -1173,6 +1213,51 @@ const DashboardScreen = ({ navigation }) => {
         reporte += `- Reconexiones: ${stats.reconexionesRealizadas}\n`;
         break;
 
+      case 'egresos':
+        return (
+          <View style={styles.vistaContainer}>
+            <View style={styles.vistaHeader}>
+              <Text style={styles.vistaTitle}>💸 Egresos por Sector</Text>
+              <EmailButton tipo="egresos" />
+            </View>
+
+            <View style={styles.subSection}>
+              <Text style={styles.subSectionTitle}>💰 Gran Total Egresos</Text>
+              <StatRow label="Total" value={'$' + (stats.totalEgresos || 0).toFixed(2)} icon="cash-outline" color="#E74C3C" />
+            </View>
+
+            {['TOLA', 'CHILIBULO', 'MAGDALENA'].map((zona) => {
+              const data = stats.egresosPorSector?.[zona] || { porMotivo: {}, totalEgresos: 0, totalCount: 0 };
+              const motivosKeys = Object.keys(data.porMotivo || {});
+              return (
+                <View key={zona} style={styles.subSection}>
+                  <Text style={styles.subSectionTitle}>📍 {zona} ({data.totalCount} egresos)</Text>
+                  <StatRow
+                    label="Total Egresos"
+                    value={'$' + (data.totalEgresos || 0).toFixed(2)}
+                    icon="cash-outline"
+                    color="#E74C3C"
+                  />
+                  {motivosKeys.length === 0 ? (
+                    <Text style={styles.emptyText}>Sin egresos en este rango</Text>
+                  ) : (
+                    motivosKeys.map((motivo) => {
+                      const m = data.porMotivo[motivo];
+                      return (
+                        <View key={motivo} style={styles.egresoMotivoRow}>
+                          <Text style={styles.egresoMotivoLabel}>{motivo}</Text>
+                          <Text style={styles.egresoMotivoCount}>{m.count} egresos</Text>
+                          <Text style={styles.egresoMotivoTotal}>{'$' + m.total.toFixed(2)}</Text>
+                        </View>
+                      );
+                    })
+                  )}
+                </View>
+              );
+            })}
+          </View>
+        );
+
       case 'recibos':
         reporte += `📄 RECIBOS SOLICITADOS\n`;
         reporte += `- Total Recibos: ${stats.totalRecibos}\n`;
@@ -1208,6 +1293,7 @@ const DashboardScreen = ({ navigation }) => {
   const getTituloReporte = (tipo) => {
     const titulos = {
       'visitas': 'Visitas',
+      'egresos': 'Egresos por Sector',
       'cajas': 'Caja / Depósitos',
       'transferencias': 'Transferencias',
       'servicios': 'Servicios',
@@ -1667,6 +1753,14 @@ const DashboardScreen = ({ navigation }) => {
         </TouchableOpacity>
 
         <TouchableOpacity
+          style={[styles.subMenuItem, subMenuActual === 'egresos' && styles.subMenuItemActive]}
+          onPress={() => setSubMenuActual('egresos')}
+        >
+          <Ionicons name="trending-down-outline" size={16} color={subMenuActual === 'egresos' ? '#6C5CE7' : '#636E72'} />
+          <Text style={[styles.subMenuItemText, subMenuActual === 'egresos' && styles.subMenuItemTextActive]}>Egresos</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
           style={[styles.subMenuItem, subMenuActual === 'transferencias' && styles.subMenuItemActive]}
           onPress={() => setSubMenuActual('transferencias')}
         >
@@ -2099,6 +2193,29 @@ const styles = StyleSheet.create({
     fontSize: 18,
     fontWeight: 'bold',
     color: '#2D3436',
+  },
+  egresoMotivoRow: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    paddingVertical: 4,
+    paddingHorizontal: 4,
+  },
+  egresoMotivoLabel: {
+    flex: 1,
+    fontSize: 13,
+    color: '#2D3436',
+    fontWeight: '500',
+  },
+  egresoMotivoCount: {
+    fontSize: 12,
+    color: '#636E72',
+    marginRight: 8,
+  },
+  egresoMotivoTotal: {
+    fontSize: 13,
+    fontWeight: '700',
+    color: '#E74C3C',
   },
   emailButton: {
     flexDirection: 'row',
