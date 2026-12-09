@@ -42,6 +42,10 @@ const DashboardScreen = ({ navigation }) => {
   const [stats, setStats] = useState({
     egresosPorSector: {},
     ingresosVsEgresos: {},
+    egresosDetalle: [],
+    totalEgresosDetalle: 0,
+    totalCountEgresosDetalle: 0,
+    porZonaEgresosDetalle: {},
     granIngresos: 0,
     granEgresos: 0,
     granBalance: 0,
@@ -238,6 +242,25 @@ const DashboardScreen = ({ navigation }) => {
         }
       } catch (e) {
         console.log("Error cargando balance:", e.message);
+      }
+
+
+      // Cargar detalle de egresos
+      let egresosDetalle = [];
+      let totalEgresosDetalle = 0;
+      let totalCountEgresosDetalle = 0;
+      let porZonaEgresosDetalle = {};
+      try {
+        const urlDetalle = "/cajas/egresos-detalle?fechaInicio=" + fechaInicioStr + "&fechaFin=" + fechaFinStr;
+        const detalleRes = await api.get(urlDetalle);
+        if (detalleRes.data.success) {
+          egresosDetalle = detalleRes.data.data.detalle || [];
+          totalEgresosDetalle = detalleRes.data.data.totalMonto || 0;
+          totalCountEgresosDetalle = detalleRes.data.data.totalCount || 0;
+          porZonaEgresosDetalle = detalleRes.data.data.porZona || {};
+        }
+      } catch (e) {
+        console.log("Error cargando detalle egresos:", e.message);
       }
 
 
@@ -788,6 +811,10 @@ const DashboardScreen = ({ navigation }) => {
         granIngresos,
         granEgresos,
         granBalance,
+                egresosDetalle,
+        totalEgresosDetalle,
+        totalCountEgresosDetalle,
+        porZonaEgresosDetalle,
         totalOrdenes,
         ordenesAsignadas: asignadas.data.data?.length || 0,
         ordenesNoRetirado: noRetirado.data.data?.length || 0,
@@ -1110,6 +1137,19 @@ const DashboardScreen = ({ navigation }) => {
         });
         break;
 
+      case 'detalle-egresos':
+        reporte += '📋 DETALLE DE EGRESOS' + String.fromCharCode(10);
+        reporte += '====================================' + String.fromCharCode(10);
+        reporte += '💰 Total: $' + (stats.totalEgresosDetalle || 0).toFixed(2) + ' (' + (stats.totalCountEgresosDetalle || 0) + ' egresos)' + String.fromCharCode(10, 10);
+
+        (stats.egresosDetalle || []).forEach((e) => {
+          reporte += '📅 ' + (e.fechaCuadre || e.fecha) + ' | 📍 ' + e.zona + String.fromCharCode(10);
+          reporte += '   Motivo: ' + e.motivo + String.fromCharCode(10);
+          reporte += '   Observación: ' + (e.observacion || '(sin observación)') + String.fromCharCode(10);
+          reporte += '   Monto: $' + e.monto.toFixed(2) + String.fromCharCode(10, 10);
+        });
+        break;
+
       case 'balance':
         reporte += '📊 INGRESOS VS EGRESOS' + String.fromCharCode(10);
         reporte += '====================================' + String.fromCharCode(10);
@@ -1291,6 +1331,7 @@ const DashboardScreen = ({ navigation }) => {
   const getTituloReporte = (tipo) => {
     const titulos = {
       'visitas': 'Visitas',
+      'detalle-egresos': 'Detalle de Egresos',
       'balance': 'Ingresos vs Egresos',
       'egresos': 'Egresos por Sector',
       'cajas': 'Caja / Depósitos',
@@ -1679,6 +1720,36 @@ const DashboardScreen = ({ navigation }) => {
           </View>
         );
 
+      case 'detalle-egresos':
+        return (
+          <View style={styles.vistaContainer}>
+            <View style={styles.vistaHeader}>
+              <Text style={styles.vistaTitle}>📋 Detalle de Egresos</Text>
+              <EmailButton tipo="detalle-egresos" />
+            </View>
+
+            <View style={styles.subSection}>
+              <Text style={styles.subSectionTitle}>💰 Total: ${(stats.totalEgresosDetalle || 0).toFixed(2)} ({stats.totalCountEgresosDetalle || 0} egresos)</Text>
+            </View>
+
+            {(stats.egresosDetalle || []).length === 0 ? (
+              <Text style={styles.emptyText}>Sin egresos en el rango</Text>
+            ) : (
+              (stats.egresosDetalle || []).map((e, idx) => (
+                <View key={idx} style={styles.detalleEgresoCard}>
+                  <View style={styles.detalleEgresoHeader}>
+                    <Text style={styles.detalleEgresoZona}>{e.zona}</Text>
+                    <Text style={styles.detalleEgresoMonto}>${e.monto.toFixed(2)}</Text>
+                  </View>
+                  <Text style={styles.detalleEgresoMotivo}>{e.motivo}</Text>
+                  <Text style={styles.detalleEgresoObs}>{e.observacion || '(sin observación)'}</Text>
+                  <Text style={styles.detalleEgresoFecha}>{e.fechaCuadre || e.fecha}</Text>
+                </View>
+              ))
+            )}
+          </View>
+        );
+
       case 'balance':
         return (
           <View style={styles.vistaContainer}>
@@ -1844,6 +1915,14 @@ const DashboardScreen = ({ navigation }) => {
         >
           <Ionicons name="trending-down-outline" size={16} color={subMenuActual === 'egresos' ? '#6C5CE7' : '#636E72'} />
           <Text style={[styles.subMenuItemText, subMenuActual === 'egresos' && styles.subMenuItemTextActive]}>Egresos</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity
+          style={[styles.subMenuItem, subMenuActual === 'detalle-egresos' && styles.subMenuItemActive]}
+          onPress={() => setSubMenuActual('detalle-egresos')}
+        >
+          <Ionicons name="list-outline" size={16} color={subMenuActual === 'detalle-egresos' ? '#6C5CE7' : '#636E72'} />
+          <Text style={[styles.subMenuItemText, subMenuActual === 'detalle-egresos' && styles.subMenuItemTextActive]}>Detalle Egresos</Text>
         </TouchableOpacity>
 
         <TouchableOpacity
@@ -2346,6 +2425,52 @@ const styles = StyleSheet.create({
     fontSize: 10,
     color: '#95A5A6',
     marginTop: 2,
+  },
+  detalleEgresoCard: {
+    backgroundColor: '#FFFFFF',
+    borderRadius: 10,
+    padding: 12,
+    marginBottom: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: '#E74C3C',
+    borderWidth: 1,
+    borderColor: '#E8E8E8',
+  },
+  detalleEgresoHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 6,
+  },
+  detalleEgresoZona: {
+    fontSize: 12,
+    fontWeight: '700',
+    color: '#6C5CE7',
+    backgroundColor: '#F0EBFF',
+    paddingHorizontal: 8,
+    paddingVertical: 2,
+    borderRadius: 6,
+  },
+  detalleEgresoMonto: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#E74C3C',
+  },
+  detalleEgresoMotivo: {
+    fontSize: 13,
+    fontWeight: '600',
+    color: '#2D3436',
+    marginTop: 4,
+  },
+  detalleEgresoObs: {
+    fontSize: 12,
+    color: '#636E72',
+    marginTop: 2,
+  },
+  detalleEgresoFecha: {
+    fontSize: 11,
+    color: '#95A5A6',
+    marginTop: 4,
   },
   emailButton: {
     flexDirection: 'row',
