@@ -18,6 +18,8 @@ import { Ionicons } from '@expo/vector-icons';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import DateTimePicker from '@react-native-community/datetimepicker';
+import * as FileSystem from 'expo-file-system';
+import * as Sharing from 'expo-sharing';
 
 const DashboardScreen = ({ navigation }) => {
   const { user } = useAuth();
@@ -1058,6 +1060,57 @@ const DashboardScreen = ({ navigation }) => {
   };
 
   // ✅ GENERAR REPORTE CON FECHAS EN EL TÍTULO
+  const descargarCSV = async () => {
+    try {
+      const detalle = stats.egresosDetalle || [];
+      if (detalle.length === 0) {
+        Alert.alert('Sin datos', 'No hay egresos para descargar');
+        return;
+      }
+
+      // Encabezado CSV
+      let csv = 'Fecha,Zona,Motivo,Observacion,Monto\n';
+
+      // Filas
+      detalle.forEach((e) => {
+        const fecha = (e.fechaCuadre || e.fecha || '').toString().substring(0, 10);
+        const zona = e.zona || '';
+        const motivo = (e.motivo || '').replace(/,/g, ';');
+        const obs = (e.observacion || '').replace(/,/g, ';').replace(/\n/g, ' ');
+        const monto = (e.monto || 0).toFixed(2);
+        csv += fecha + ',' + zona + ',' + motivo + ',' + obs + ',' + monto + '\n';
+      });
+
+      // Totales por zona
+      csv += '\n';
+      ['TOLA', 'CHILIBULO', 'MAGDALENA'].forEach((zona) => {
+        const total = detalle.filter(e => e.zona === zona).reduce((s, e) => s + (e.monto || 0), 0);
+        csv += ',TOTAL ' + zona + ',,,' + total.toFixed(2) + '\n';
+      });
+      csv += ',TOTAL GENERAL,,,' + (stats.totalEgresosDetalle || 0).toFixed(2) + '\n';
+
+      // Guardar archivo
+      const fileName = 'Egresos_' + (stats.fechaInicio || '') + '_' + (stats.fechaFin || '') + '.csv';
+      const fileUri = FileSystem.documentDirectory + fileName;
+
+      await FileSystem.writeAsStringAsync(fileUri, csv, { encoding: FileSystem.EncodingType.UTF8 });
+
+      // Compartir
+      if (await Sharing.isAvailableAsync()) {
+        await Sharing.shareAsync(fileUri, {
+          mimeType: 'text/csv',
+          dialogTitle: 'Descargar Excel',
+          UTI: 'public.comma-separated-values-text',
+        });
+      } else {
+        Alert.alert('Archivo guardado', 'El archivo se guardo en: ' + fileUri);
+      }
+    } catch (error) {
+      console.error('Error CSV:', error);
+      Alert.alert('Error', 'No se pudo generar el archivo: ' + error.message);
+    }
+  };
+
   const generarReporte = (tipo) => {
     const fecha = new Date().toLocaleDateString('es-EC');
     const fechaInicioStr = formatDate(fechaInicio);
@@ -1726,27 +1779,42 @@ const DashboardScreen = ({ navigation }) => {
             <View style={styles.vistaHeader}>
               <Text style={styles.vistaTitle}>📋 Detalle de Egresos</Text>
               <EmailButton tipo="detalle-egresos" />
+              <TouchableOpacity style={styles.csvButton} onPress={descargarCSV}>
+                <Ionicons name="download-outline" size={16} color="#FFFFFF" />
+                <Text style={styles.csvButtonText}>Excel</Text>
+              </TouchableOpacity>
             </View>
 
             <View style={styles.subSection}>
-              <Text style={styles.subSectionTitle}>💰 Total: ${(stats.totalEgresosDetalle || 0).toFixed(2)} ({stats.totalCountEgresosDetalle || 0} egresos)</Text>
+              <Text style={styles.subSectionTitle}>💰 Total General: ${(stats.totalEgresosDetalle || 0).toFixed(2)} ({stats.totalCountEgresosDetalle || 0} egresos)</Text>
             </View>
 
-            {(stats.egresosDetalle || []).length === 0 ? (
-              <Text style={styles.emptyText}>Sin egresos en el rango</Text>
-            ) : (
-              (stats.egresosDetalle || []).map((e, idx) => (
-                <View key={idx} style={styles.detalleEgresoCard}>
-                  <View style={styles.detalleEgresoHeader}>
-                    <Text style={styles.detalleEgresoZona}>{e.zona}</Text>
-                    <Text style={styles.detalleEgresoMonto}>${e.monto.toFixed(2)}</Text>
+            {['TOLA', 'CHILIBULO', 'MAGDALENA'].map((zona) => {
+              const egresosZona = (stats.egresosDetalle || []).filter(e => e.zona === zona);
+              const totalZona = egresosZona.reduce((sum, e) => sum + (e.monto || 0), 0);
+              return (
+                <View key={zona} style={styles.subSection}>
+                  <View style={styles.detalleZonaHeader}>
+                    <Text style={styles.detalleZonaTitle}>📍 {zona}</Text>
+                    <Text style={styles.detalleZonaTotal}>${totalZona.toFixed(2)} ({egresosZona.length})</Text>
                   </View>
-                  <Text style={styles.detalleEgresoMotivo}>{e.motivo}</Text>
-                  <Text style={styles.detalleEgresoObs}>{e.observacion || '(sin observación)'}</Text>
-                  <Text style={styles.detalleEgresoFecha}>{e.fechaCuadre || e.fecha}</Text>
+                  {egresosZona.length === 0 ? (
+                    <Text style={styles.emptyText}>Sin egresos</Text>
+                  ) : (
+                    egresosZona.map((e, idx) => (
+                      <View key={idx} style={styles.detalleEgresoCard}>
+                        <View style={styles.detalleEgresoHeader}>
+                          <Text style={styles.detalleEgresoMotivo}>{e.motivo}</Text>
+                          <Text style={styles.detalleEgresoMonto}>${e.monto.toFixed(2)}</Text>
+                        </View>
+                        <Text style={styles.detalleEgresoObs}>{e.observacion || '(sin observación)'}</Text>
+                        <Text style={styles.detalleEgresoFecha}>{e.fechaCuadre || e.fecha}</Text>
+                      </View>
+                    ))
+                  )}
                 </View>
-              ))
-            )}
+              );
+            })}
           </View>
         );
 
@@ -2471,6 +2539,37 @@ const styles = StyleSheet.create({
     fontSize: 11,
     color: '#95A5A6',
     marginTop: 4,
+  },
+  csvButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    backgroundColor: '#27AE60',
+    paddingHorizontal: 14,
+    paddingVertical: 8,
+    borderRadius: 10,
+    gap: 6,
+    marginLeft: 8,
+  },
+  csvButtonText: {
+    color: '#FFFFFF',
+    fontSize: 13,
+    fontWeight: '500',
+  },
+  detalleZonaHeader: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginBottom: 8,
+  },
+  detalleZonaTitle: {
+    fontSize: 15,
+    fontWeight: '700',
+    color: '#6C5CE7',
+  },
+  detalleZonaTotal: {
+    fontSize: 14,
+    fontWeight: '700',
+    color: '#E74C3C',
   },
   emailButton: {
     flexDirection: 'row',
