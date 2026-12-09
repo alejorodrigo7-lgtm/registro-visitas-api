@@ -1213,52 +1213,6 @@ const DashboardScreen = ({ navigation }) => {
         reporte += `- Reconexiones: ${stats.reconexionesRealizadas}\n`;
         break;
 
-      case 'egresos':
-        return (
-          <View style={styles.vistaContainer}>
-            <View style={styles.vistaHeader}>
-              <Text style={styles.vistaTitle}>💸 Egresos por Sector</Text>
-              <EmailButton tipo="egresos" />
-            </View>
-
-            <View style={styles.subSection}>
-              <Text style={styles.subSectionTitle}>💰 Gran Total Egresos</Text>
-              <StatRow label="Total" value={'$' + (stats.totalEgresos || 0).toFixed(2)} icon="cash-outline" color="#E74C3C" />
-            </View>
-
-            {['TOLA', 'CHILIBULO', 'MAGDALENA'].map((zona) => {
-              const data = stats.egresosPorSector?.[zona] || { porMotivo: {}, totalEgresos: 0, totalCount: 0 };
-              const motivosKeys = Object.keys(data.porMotivo || {});
-              return (
-                <View key={zona} style={styles.subSection}>
-                  <Text style={styles.subSectionTitle}>📍 {zona} ({data.totalCount} egresos)</Text>
-                  <StatRow
-                    label="Total Egresos"
-                    value={'$' + (data.totalEgresos || 0).toFixed(2)}
-                    icon="cash-outline"
-                    color="#E74C3C"
-                  />
-                  {motivosKeys.length === 0 ? (
-                    <Text style={styles.emptyText}>Sin egresos en este rango</Text>
-                  ) : (
-                    motivosKeys.map((motivo) => {
-                      const m = data.porMotivo[motivo];
-                      return (
-                        <View key={motivo} style={styles.egresoMotivoRow}>
-                          <Text style={styles.egresoMotivoLabel}>{motivo}</Text>
-                          <Text style={styles.egresoMotivoCount}>{m.count} egresos</Text>
-                          <Text style={styles.egresoMotivoTotal}>{'$' + m.total.toFixed(2)}</Text>
-                        </View>
-                      );
-                    })
-                  )}
-                </View>
-              );
-            })}
-          </View>
-        );
-
-      case 'recibos':
         reporte += `📄 RECIBOS SOLICITADOS\n`;
         reporte += `- Total Recibos: ${stats.totalRecibos}\n`;
         reporte += `- Pendientes: ${stats.recibosPendientes}\n`;
@@ -1632,6 +1586,51 @@ const DashboardScreen = ({ navigation }) => {
             <StatRow label="Pendientes" value={stats.desconexionesPendientes} icon="time-outline" color="#F39C12" />
             <StatRow label="Ejecutadas" value={stats.desconexionesEjecutadas} icon="checkmark-circle-outline" color="#2ECC71" />
             <StatRow label="Reconexiones" value={stats.reconexionesRealizadas} icon="wifi-outline" color="#3498DB" />
+          </View>
+        );
+
+      case 'egresos':
+        return (
+          <View style={styles.vistaContainer}>
+            <View style={styles.vistaHeader}>
+              <Text style={styles.vistaTitle}>💸 Egresos por Sector</Text>
+              <EmailButton tipo="egresos" />
+            </View>
+
+            <View style={styles.subSection}>
+              <Text style={styles.subSectionTitle}>💰 Gran Total Egresos</Text>
+              <StatRow label="Total" value={'$' + (stats.totalEgresos || 0).toFixed(2)} icon="cash-outline" color="#E74C3C" />
+            </View>
+
+            {['TOLA', 'CHILIBULO', 'MAGDALENA'].map((zona) => {
+              const data = stats.egresosPorSector?.[zona] || { porMotivo: {}, totalEgresos: 0, totalCount: 0 };
+              const motivosKeys = Object.keys(data.porMotivo || {});
+              return (
+                <View key={zona} style={styles.subSection}>
+                  <Text style={styles.subSectionTitle}>📍 {zona} ({data.totalCount} egresos)</Text>
+                  <StatRow
+                    label="Total Egresos"
+                    value={'$' + (data.totalEgresos || 0).toFixed(2)}
+                    icon="cash-outline"
+                    color="#E74C3C"
+                  />
+                  {motivosKeys.length === 0 ? (
+                    <Text style={styles.emptyText}>Sin egresos en este rango</Text>
+                  ) : (
+                    motivosKeys.map((motivo) => {
+                      const m = data.porMotivo[motivo];
+                      return (
+                        <View key={motivo} style={styles.egresoMotivoRow}>
+                          <Text style={styles.egresoMotivoLabel}>{motivo}</Text>
+                          <Text style={styles.egresoMotivoCount}>{m.count} egresos</Text>
+                          <Text style={styles.egresoMotivoTotal}>{'$' + m.total.toFixed(2)}</Text>
+                        </View>
+                      );
+                    })
+                  )}
+                </View>
+              );
+            })}
           </View>
         );
 
