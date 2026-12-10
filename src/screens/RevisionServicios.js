@@ -49,7 +49,6 @@ const RevisionServicios = ({ navigation }) => {
       setServiciosFiltrados(data);
     } catch (error) {
       console.error('Error al cargar servicios:', error);
-      Alert.alert('Error', 'No se pudieron cargar los servicios');
     } finally {
       setLoading(false);
       setRefreshing(false);
