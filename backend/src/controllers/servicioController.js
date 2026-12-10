@@ -1093,24 +1093,31 @@ exports.verificarAlertasSLA = async () => {
         }
       }
 
-      // Enviar push al técnico asignado (si existe)
-      const destinatarioId = s.tecnico?._id || s.responsableId;
+      // Enviar push a TODOS los destinatarios: tecnico + responsable + jefe
+      const destinatariosSet = new Set();
+      if (s.tecnico && s.tecnico._id) destinatariosSet.add(s.tecnico._id.toString());
+      if (s.responsableId) destinatariosSet.add(s.responsableId.toString());
+      if (s.jefe && s.jefe._id) destinatariosSet.add(s.jefe._id.toString());
 
-      if (destinatarioId) {
+      const destinatarios = Array.from(destinatariosSet);
+      let enviosOK = 0;
+
+      for (const destId of destinatarios) {
         try {
           await notificationService.enviarNotificacion(
-            destinatarioId,
+            destId,
             'Alerta SLA - ' + s.prioridad,
             mensaje,
             { servicioId: s._id.toString(), prioridad: s.prioridad, tipoAlerta, horasRestantes: Math.round(horasRestantes) },
             'SERVICIO'
           );
+          enviosOK++;
         } catch (e) {
-          console.error('Error enviando push SLA:', e.message);
+          console.error('Error enviando push SLA a ' + destId + ':', e.message);
         }
       }
 
-      // Actualizar última alerta
+      // Actualizar ultima alerta
       await Servicio.findByIdAndUpdate(s._id, {
         ultimaAlerta: ahora,
         $inc: { alertasEnviadas: 1 },
