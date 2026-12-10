@@ -25,6 +25,8 @@ router.get('/buscar', authorize('Admin', 'Jefe', 'Coordinador'), servicioControl
 
 // 📋 Obtener un servicio específico
 router.get('/diagnostico-tomados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomados);
+router.get('/diagnostico-tomados-detalle', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomadosDetalle);
+
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.getServicio);
 
 // ============================================

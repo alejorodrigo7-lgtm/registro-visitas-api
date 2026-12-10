@@ -1233,3 +1233,40 @@ exports.diagnosticoTomados = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// DIAGNOSTICO: TOMADOS detallados
+// ============================================
+exports.diagnosticoTomadosDetalle = async (req, res) => {
+  try {
+    const Servicio = require('../models/Servicio');
+
+    const todos = await Servicio.find({ estado: 'TOMADO' }).lean();
+    const activos = todos.filter(s => s.activo === true);
+    const sinActivo = todos.filter(s => s.activo === undefined);
+
+    const detalle = activos.map(s => ({
+      id: s._id,
+      cliente: s.cliente,
+      nombreServicio: s.nombreServicio,
+      prioridad: s.prioridad,
+      fechaLimite: s.fechaLimite,
+      createdAt: s.createdAt,
+      activo: s.activo,
+    }));
+
+    res.json({
+      success: true,
+      data: {
+        totalTodos: todos.length,
+        totalActivos: activos.length,
+        totalSinActivo: sinActivo.length,
+        activos: detalle,
+      },
+    });
+  } catch (error) {
+    console.error('Error diagnostico detalle:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
