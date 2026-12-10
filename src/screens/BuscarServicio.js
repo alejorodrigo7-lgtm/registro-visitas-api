@@ -154,12 +154,13 @@ const BuscarServicio = ({ navigation }) => {
                   activeOpacity={0.7}
                 >
                   <View style={styles.servicioHeader}>
-                    <Text style={styles.servicioCliente} numberOfLines={1}>{servicio.cliente}</Text>
-                    <PrioridadBadge prioridad={servicio.prioridad} fechaLimite={servicio.fechaLimite} />
+                    <Text style={styles.servicioCliente} numberOfLines={2}>{servicio.cliente}</Text>
                     <View style={[styles.estadoBadge, { backgroundColor: getEstadoColor(servicio.estado) }]}>
                       <Text style={styles.estadoBadgeText}>{servicio.estado}</Text>
                     </View>
                   </View>
+
+                  <PrioridadBadge prioridad={servicio.prioridad} fechaLimite={servicio.fechaLimite} />
 
                   <Text style={styles.servicioInfo}>📋 {servicio.codigoIdentificador}</Text>
                   <Text style={styles.servicioInfo}>🔧 {servicio.nombreServicio}</Text>
@@ -438,19 +439,8 @@ const styles = StyleSheet.create({
     shadowRadius: 4,
     elevation: 2,
   },
-  servicioHeader: {
-    flexDirection: 'row',
-    justifyContent: 'space-between',
-    alignItems: 'center',
-    marginBottom: 8,
-  },
-  servicioCliente: {
-    fontSize: 18,
-    fontWeight: 'bold',
-    color: '#2D3436',
-    flex: 1,
-    marginRight: 8,
-  },
+  servicioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
+  servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', flex: 1, marginRight: 8, lineHeight: 20 },
   estadoBadge: {
     paddingHorizontal: 12,
     paddingVertical: 4,
