@@ -1049,6 +1049,7 @@ exports.verificarAlertasSLA = async () => {
     // Servicios no ejecutados con fechaLimite definida
     const servicios = await Servicio.find({
       estado: 'TOMADO',
+      activo: true,
       fechaLimite: { $ne: null },
     }).lean();
 
