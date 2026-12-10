@@ -440,13 +440,9 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   servicioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
-  servicioTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
-  servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', flexShrink: 1, marginRight: 8 },
-  estadoBadge: {
-    paddingHorizontal: 12,
-    paddingVertical: 4,
-    borderRadius: 12,
-  },
+  servicioTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', flex: 1, marginRight: 8 },
+  estadoBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12, flexShrink: 0 },
   estadoBadgeText: {
     color: '#FFFFFF',
     fontSize: 11,
