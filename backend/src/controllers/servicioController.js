@@ -115,23 +115,49 @@ const actualizarBodegaTecnico = async (tecnicoId, materiales, operacion = 'resta
 // ============================================
 exports.crearServicio = async (req, res) => {
   try {
-    const { cliente, direccion, telefono, descripcion, prioridad } = req.body;
+    const { cliente, direccion, telefono, descripcion, nombreServicio } = req.body;
 
-    console.log(`📝 [CREAR SERVICIO] Cliente: ${cliente}`);
+    console.log('[CREAR SERVICIO] Cliente: ' + cliente + ' | Servicio: ' + nombreServicio);
 
     if (!cliente || !direccion || !telefono) {
       return res.status(400).json({
         success: false,
-        message: 'Los campos cliente, dirección y teléfono son obligatorios'
+        message: 'Los campos cliente, direccion y telefono son obligatorios'
       });
     }
+
+    if (!nombreServicio) {
+      return res.status(400).json({
+        success: false,
+        message: 'El tipo de servicio (nombreServicio) es obligatorio'
+      });
+    }
+
+    // PRIORIDAD Y SLA AUTOMATICO segun tipo de servicio
+    const PRIORIDAD_POR_SERVICIO = {
+      'SIN INTERNET (FOCO ROJO)': { prioridad: 'VITAL', sla: 24 },
+      'SIN SEÑAL DE TV': { prioridad: 'VITAL', sla: 24 },
+      'CORTE TV': { prioridad: 'MEDIA', sla: 120 },
+      'CORTE INTERNET': { prioridad: 'MEDIA', sla: 120 },
+      'INTERNET DEFICIENTE': { prioridad: 'URGENTE', sla: 48 },
+      'TV DEFICIENTE': { prioridad: 'URGENTE', sla: 48 },
+      'INSTALACION DUO': { prioridad: 'ALTA', sla: 72 },
+      'INSTALACION INTERNET': { prioridad: 'ALTA', sla: 72 },
+      'INSTALACION TV': { prioridad: 'ALTA', sla: 72 },
+      'RETIRO DE EQUIPO': { prioridad: 'MEDIA', sla: 120 },
+    };
+
+    const config = PRIORIDAD_POR_SERVICIO[nombreServicio] || { prioridad: 'MEDIA', sla: 120 };
 
     const servicio = new Servicio({
       cliente,
       direccion,
       telefono,
       descripcion: descripcion || '',
-      prioridad: prioridad || 'Normal',
+      nombreServicio,
+      prioridad: config.prioridad,
+      slaHoras: config.sla,
+      fechaLimite: new Date(Date.now() + config.sla * 60 * 60 * 1000),
       responsable: req.user.nombre,
       responsableId: req.user._id,
       estado: 'TOMADO',
@@ -139,20 +165,8 @@ exports.crearServicio = async (req, res) => {
       creadoPor: req.user._id,
     });
 
-    // Calcular SLA según prioridad
-    const slaPorPrioridad = {
-      'VITAL': 24,
-      'URGENTE': 48,
-      'ALTA': 72,
-      'MEDIA': 120,
-      'BAJA': 168,
-    };
-    const slaHoras = slaPorPrioridad[prioridad] || 120;
-    servicio.slaHoras = slaHoras;
-    servicio.fechaLimite = new Date(Date.now() + slaHoras * 60 * 60 * 1000);
-
     await servicio.save();
-    console.log(`✅ [CREAR SERVICIO] Servicio creado: ${servicio._id}`);
+    console.log('[CREAR SERVICIO] Creado: ' + servicio._id + ' | Prioridad: ' + config.prioridad + ' | SLA: ' + config.sla + 'h');
 
     res.status(201).json({
       success: true,
@@ -161,7 +175,7 @@ exports.crearServicio = async (req, res) => {
     });
 
   } catch (error) {
-    console.error('❌ [CREAR SERVICIO] Error:', error);
+    console.error('[CREAR SERVICIO] Error:', error);
     res.status(500).json({
       success: false,
       message: error.message
