@@ -55,6 +55,11 @@ const reporteRoutes = require('./routes/reporteRoutes');
 const visitaRoutes = require('./routes/visitaRoutes');
 const bodegaRoutes = require('./routes/bodegaRoutes');
 const horarioRoutes = require('./routes/horarioRoutes');
+
+// ============================================
+// IMPORTAR CRON JOBS (SLA, HORARIOS, ETC.)
+// ============================================
+require('./services/cronService');
 const mapaRoutes = require('./routes/mapaRoutes');
 const monserrathRoutes = require('./routes/monserrathRoutes');
 const asistenciaRoutes = require('./routes/asistenciaRoutes');
