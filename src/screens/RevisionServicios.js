@@ -173,7 +173,7 @@ const RevisionServicios = ({ navigation }) => {
         }}
         activeOpacity={0.7}
       >
-        <Text style={styles.clienteNombre} numberOfLines={3}>{item.cliente}</Text>
+        <Text style={styles.clienteNombre}>{item.cliente}</Text>
 
         <PrioridadBadge prioridad={item.prioridad} fechaLimite={item.fechaLimite} />
 
