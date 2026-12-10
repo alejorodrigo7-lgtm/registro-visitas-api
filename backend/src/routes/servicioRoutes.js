@@ -16,6 +16,8 @@ router.post('/', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.c
 router.get('/', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.getServicios);
 
 // 📋 Obtener servicios por estado (TOMADO, EJECUTADO, PENDIENTE) - ✅ AGREGADO TECNICO
+router.post('/aplicar-prioridad-tomados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin', 'Jefe'), servicioController.aplicarPrioridadTomados);
+
 router.get('/estado/:estado', authorize('Admin', 'Jefe', 'Coordinador', 'Tecnico'), servicioController.getServiciosByEstado);
 
 // 🔍 Buscar servicios (por cliente, dirección, etc.)

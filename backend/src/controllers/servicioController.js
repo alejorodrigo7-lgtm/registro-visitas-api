@@ -1048,7 +1048,7 @@ exports.verificarAlertasSLA = async () => {
 
     // Servicios no ejecutados con fechaLimite definida
     const servicios = await Servicio.find({
-      estado: { $in: ['TOMADO', 'PENDIENTE'] },
+      estado: 'TOMADO',
       fechaLimite: { $ne: null },
     }).lean();
 
@@ -1124,5 +1124,51 @@ exports.verificarAlertasSLA = async () => {
   } catch (error) {
     console.error('Error en verificarAlertasSLA:', error);
     return { error: error.message };
+  }
+};
+
+
+// ============================================
+// APLICAR PRIORIDAD A SERVICIOS TOMADOS EXISTENTES
+// ============================================
+exports.aplicarPrioridadTomados = async (req, res) => {
+  try {
+    const Servicio = require('../models/Servicio');
+
+    const PRIORIDAD_POR_SERVICIO = {
+      'SIN INTERNET (FOCO ROJO)': { prioridad: 'VITAL', sla: 24 },
+      'SIN SEÑAL DE TV': { prioridad: 'VITAL', sla: 24 },
+      'CORTE TV': { prioridad: 'MEDIA', sla: 120 },
+      'CORTE INTERNET': { prioridad: 'MEDIA', sla: 120 },
+      'INTERNET DEFICIENTE': { prioridad: 'URGENTE', sla: 48 },
+      'TV DEFICIENTE': { prioridad: 'URGENTE', sla: 48 },
+      'INSTALACION DUO': { prioridad: 'ALTA', sla: 72 },
+      'INSTALACION INTERNET': { prioridad: 'ALTA', sla: 72 },
+      'INSTALACION TV': { prioridad: 'ALTA', sla: 72 },
+      'RETIRO DE EQUIPO': { prioridad: 'MEDIA', sla: 120 },
+    };
+
+    const tomados = await Servicio.find({ estado: 'TOMADO' }).lean();
+    let actualizados = 0;
+
+    for (const s of tomados) {
+      const config = PRIORIDAD_POR_SERVICIO[s.nombreServicio] || { prioridad: 'MEDIA', sla: 120 };
+      const fechaBase = s.createdAt ? new Date(s.createdAt) : new Date();
+      const fechaLimite = new Date(fechaBase.getTime() + config.sla * 60 * 60 * 1000);
+
+      await Servicio.findByIdAndUpdate(s._id, {
+        prioridad: config.prioridad,
+        slaHoras: config.sla,
+        fechaLimite: fechaLimite,
+      });
+
+      actualizados++;
+    }
+
+    console.log('[APLICAR PRIORIDAD] Actualizados: ' + actualizados + ' de ' + tomados.length);
+    res.json({ success: true, total: tomados.length, actualizados });
+  } catch (error) {
+    console.error('[APLICAR PRIORIDAD] Error:', error);
+    res.status(500).json({ success: false, message: error.message });
   }
 };
