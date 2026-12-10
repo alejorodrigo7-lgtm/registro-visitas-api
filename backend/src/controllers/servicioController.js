@@ -452,11 +452,15 @@ exports.getServiciosByEstado = async (req, res) => {
       return res.status(400).json({ success: false, message: 'Estado inválido' });
     }
 
-    let query = { 
+    let query = {
       estado,
       activo: true,
-      createdAt: filtroFechas
     };
+
+    // Solo filtrar por fecha si NO es TOMADO (los TOMADOS siempre se muestran)
+    if (estado !== 'TOMADO') {
+      query.createdAt = filtroFechas;
+    }
     
     if (req.user.rol === 'Tecnico') {
       query['tecnico._id'] = req.user._id || req.user.id;
