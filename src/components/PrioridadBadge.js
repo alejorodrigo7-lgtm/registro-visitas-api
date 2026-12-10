@@ -2,11 +2,11 @@
 import { View, Text, StyleSheet } from 'react-native';
 
 const COLORES = {
-  VITAL:   { bg: '#E74C3C', text: '#FFFFFF', light: '#FDEDEC' },
-  URGENTE: { bg: '#E67E22', text: '#FFFFFF', light: '#FEF5E7' },
-  ALTA:    { bg: '#F1C40F', text: '#000000', light: '#FEF9E7' },
-  MEDIA:   { bg: '#3498DB', text: '#FFFFFF', light: '#EBF5FB' },
-  BAJA:    { bg: '#95A5A6', text: '#FFFFFF', light: '#F2F3F4' },
+  VITAL:   { bg: '#E74C3C', text: '#FFFFFF' },
+  URGENTE: { bg: '#E67E22', text: '#FFFFFF' },
+  ALTA:    { bg: '#F1C40F', text: '#000000' },
+  MEDIA:   { bg: '#3498DB', text: '#FFFFFF' },
+  BAJA:    { bg: '#95A5A6', text: '#FFFFFF' },
 };
 
 const calcularTiempo = (fechaLimite) => {

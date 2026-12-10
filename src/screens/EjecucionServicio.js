@@ -482,9 +482,10 @@ const EjecucionServicio = ({ navigation }) => {
               }}
               activeOpacity={0.7}
             >
+              <PrioridadBadge prioridad={servicio.prioridad} fechaLimite={servicio.fechaLimite} />
+
               <View style={styles.servicioHeader}>
                 <Text style={styles.servicioCliente}>{servicio.cliente}</Text>
-              <PrioridadBadge prioridad={servicio.prioridad} fechaLimite={servicio.fechaLimite} />
                 <View style={styles.estadoBadge}>
                   <Text style={styles.estadoBadgeText}>{servicio.estado}</Text>
                 </View>
