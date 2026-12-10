@@ -1,4 +1,4 @@
-// ? MODELO CORREGIDO - VERSIÓN FINAL CON CLOUDINARY
+// ? MODELO CORREGIDO - VERSIï¿½N FINAL CON CLOUDINARY
 
 const mongoose = require('mongoose');
 
@@ -16,7 +16,7 @@ const servicioSchema = new mongoose.Schema({
       'INSTALACION TV',
       'SIN INTERNET (FOCO ROJO)',
       'INTERNET DEFICIENTE',
-      'SIN SEÑAL DE TV',
+      'SIN SEï¿½AL DE TV',
       'TV DEFICIENTE',
       'CORTE TV',
       'CORTE INTERNET',
@@ -46,6 +46,29 @@ const servicioSchema = new mongoose.Schema({
     email: { type: String }
   },
   
+  // PRIORIDAD Y SLA
+  prioridad: {
+    type: String,
+    enum: ['VITAL', 'URGENTE', 'ALTA', 'MEDIA', 'BAJA'],
+    default: 'MEDIA',
+  },
+  slaHoras: {
+    type: Number,
+    default: 120,
+  },
+  fechaLimite: {
+    type: Date,
+    default: null,
+  },
+  ultimaAlerta: {
+    type: Date,
+    default: null,
+  },
+  alertasEnviadas: {
+    type: Number,
+    default: 0,
+  },
+
   estado: {
     type: String,
     enum: ['TOMADO', 'EJECUTADO', 'PENDIENTE', 'RETROALIMENTADO'],
@@ -66,7 +89,7 @@ const servicioSchema = new mongoose.Schema({
     fecha: { type: Date },
   },
   
-  // ? CAMPOS NUEVOS: GESTIÓN
+  // ? CAMPOS NUEVOS: GESTIï¿½N
   origen: {
     type: String,
     enum: ['tecnico', 'gestion'],
@@ -115,7 +138,7 @@ const servicioSchema = new mongoose.Schema({
   updatedAt: { type: Date, default: Date.now },
 });
 
-// ? ÍNDICES
+// ? ï¿½NDICES
 servicioSchema.index({ codigoIdentificador: 1 });
 servicioSchema.index({ cliente: 1 });
 servicioSchema.index({ estado: 1 });
@@ -141,7 +164,7 @@ servicioSchema.pre('findById', function() {
   this.where({ activo: true });
 });
 
-// ? MÉTODOS
+// ? Mï¿½TODOS
 servicioSchema.methods.softDelete = async function() {
   this.activo = false;
   this.updatedAt = new Date();

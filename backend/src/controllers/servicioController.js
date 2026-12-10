@@ -139,6 +139,18 @@ exports.crearServicio = async (req, res) => {
       creadoPor: req.user._id,
     });
 
+    // Calcular SLA según prioridad
+    const slaPorPrioridad = {
+      'VITAL': 24,
+      'URGENTE': 48,
+      'ALTA': 72,
+      'MEDIA': 120,
+      'BAJA': 168,
+    };
+    const slaHoras = slaPorPrioridad[prioridad] || 120;
+    servicio.slaHoras = slaHoras;
+    servicio.fechaLimite = new Date(Date.now() + slaHoras * 60 * 60 * 1000);
+
     await servicio.save();
     console.log(`✅ [CREAR SERVICIO] Servicio creado: ${servicio._id}`);
 
@@ -1006,5 +1018,97 @@ exports.eliminarServicio = async (req, res) => {
   } catch (error) {
     console.error('❌ [ELIMINAR] Error:', error);
     res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ============================================
+// VERIFICAR ALERTAS SLA
+// Busca servicios no ejecutados con plazo próximo a vencer
+// y envía push + campanita al técnico asignado
+// ============================================
+exports.verificarAlertasSLA = async () => {
+  try {
+    const ahora = new Date();
+    const Servicio = require('../models/Servicio');
+    const notificationService = require('../services/notificationService');
+
+    // Servicios no ejecutados con fechaLimite definida
+    const servicios = await Servicio.find({
+      estado: { $in: ['TOMADO', 'PENDIENTE'] },
+      fechaLimite: { $ne: null },
+    }).lean();
+
+    let alertasEnviadas = 0;
+
+    for (const s of servicios) {
+      const fechaLimite = new Date(s.fechaLimite);
+      const msRestantes = fechaLimite.getTime() - ahora.getTime();
+      const horasRestantes = msRestantes / (1000 * 60 * 60);
+
+      // Determinar si hay que alertar
+      let debeAlertar = false;
+      let tipoAlerta = '';
+      let mensaje = '';
+
+      if (horasRestantes < 0) {
+        // VENCIDO
+        tipoAlerta = 'VENCIDO';
+        const horasVencido = Math.abs(horasRestantes);
+        mensaje = 'Servicio ' + s.prioridad + ' VENCIDO hace ' + Math.round(horasVencido) + 'h: ' + s.cliente + ' - ' + s.nombreServicio;
+        debeAlertar = true;
+      } else if (horasRestantes <= 2) {
+        // Muy próximo (menos de 2 horas)
+        tipoAlerta = 'CRITICO';
+        mensaje = 'Servicio ' + s.prioridad + ' VENCE en ' + Math.round(horasRestantes) + 'h: ' + s.cliente + ' - ' + s.nombreServicio;
+        debeAlertar = true;
+      } else if (horasRestantes <= 6) {
+        // Próximo (menos de 6 horas)
+        tipoAlerta = 'PROXIMO';
+        mensaje = 'Servicio ' + s.prioridad + ' próximo a vencer (' + Math.round(horasRestantes) + 'h): ' + s.cliente;
+        debeAlertar = true;
+      }
+
+      if (!debeAlertar) continue;
+
+      // Evitar spam: no alertar más de 1 vez por hora
+      const ultimaAlerta = s.ultimaAlerta ? new Date(s.ultimaAlerta) : null;
+      if (ultimaAlerta) {
+        const msDesdeUltima = ahora.getTime() - ultimaAlerta.getTime();
+        if (msDesdeUltima < 60 * 60 * 1000) {
+          continue;
+        }
+      }
+
+      // Enviar push al técnico asignado (si existe)
+      const destinatarioId = s.tecnico?._id || s.responsableId;
+
+      if (destinatarioId) {
+        try {
+          await notificationService.enviarNotificacion(
+            destinatarioId,
+            'Alerta SLA - ' + s.prioridad,
+            mensaje,
+            { servicioId: s._id.toString(), prioridad: s.prioridad, tipoAlerta, horasRestantes: Math.round(horasRestantes) },
+            'SERVICIO'
+          );
+        } catch (e) {
+          console.error('Error enviando push SLA:', e.message);
+        }
+      }
+
+      // Actualizar última alerta
+      await Servicio.findByIdAndUpdate(s._id, {
+        ultimaAlerta: ahora,
+        $inc: { alertasEnviadas: 1 },
+      });
+
+      alertasEnviadas++;
+    }
+
+    console.log('SLA: ' + alertasEnviadas + ' alertas enviadas de ' + servicios.length + ' servicios activos');
+    return { total: servicios.length, alertasEnviadas };
+  } catch (error) {
+    console.error('Error en verificarAlertasSLA:', error);
+    return { error: error.message };
   }
 };
