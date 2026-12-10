@@ -1306,3 +1306,29 @@ exports.diagnosticoEstados = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// REPARAR: Agregar activo: true a los que no lo tienen
+// ============================================
+exports.repararActivo = async (req, res) => {
+  try {
+    const Servicio = require('../models/Servicio');
+
+    const result = await Servicio.updateMany(
+      { activo: { $exists: false } },
+      { $set: { activo: true } }
+    );
+
+    console.log('[REPARAR ACTIVO] Modificados: ' + result.modifiedCount);
+
+    res.json({
+      success: true,
+      matched: result.matchedCount,
+      modified: result.modifiedCount,
+    });
+  } catch (error) {
+    console.error('Error reparar activo:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

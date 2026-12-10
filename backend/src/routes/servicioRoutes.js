@@ -29,6 +29,8 @@ router.get('/diagnostico-tomados-detalle', require('../middleware/auth').protect
 
 router.get('/diagnostico-estados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoEstados);
 
+router.post('/reparar-activo', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.repararActivo);
+
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.getServicio);
 
 // ============================================
