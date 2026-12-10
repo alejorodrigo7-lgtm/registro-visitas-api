@@ -57,4 +57,6 @@ router.get('/mis-servicios', authorize('Tecnico'), servicioController.getMisServ
 // ✅ Eliminar servicio (Admin, Jefe)
 router.delete('/:id', authorize('Admin', 'Jefe'), servicioController.eliminarServicio);
 
+router.get('/diagnostico-tomados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomados);
+
 module.exports = router;

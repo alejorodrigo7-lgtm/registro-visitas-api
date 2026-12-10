@@ -1180,3 +1180,47 @@ exports.aplicarPrioridadTomados = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// DIAGNOSTICO: TOMADOS en produccion
+// ============================================
+exports.diagnosticoTomados = async (req, res) => {
+  try {
+    const Servicio = require('../models/Servicio');
+
+    const totalActivos = await Servicio.countDocuments({ estado: 'TOMADO', activo: true });
+    const totalInactivos = await Servicio.countDocuments({ estado: 'TOMADO', activo: false });
+    const totalSinActivo = await Servicio.countDocuments({ estado: 'TOMADO', activo: { $exists: false } });
+    const totalTodos = await Servicio.countDocuments({ estado: 'TOMADO' });
+
+    // TOMADOS activos por antiguedad
+    const hace7d = new Date(Date.now() - 7 * 24 * 60 * 60 * 1000);
+    const hace30d = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
+    const hace60d = new Date(Date.now() - 60 * 24 * 60 * 60 * 1000);
+
+    const ultimos7d = await Servicio.countDocuments({ estado: 'TOMADO', activo: true, createdAt: { $gte: hace7d } });
+    const ultimos30d = await Servicio.countDocuments({ estado: 'TOMADO', activo: true, createdAt: { $gte: hace30d } });
+    const ultimos60d = await Servicio.countDocuments({ estado: 'TOMADO', activo: true, createdAt: { $gte: hace60d } });
+    const mas60d = await Servicio.countDocuments({ estado: 'TOMADO', activo: true, createdAt: { $lt: hace60d } });
+
+    res.json({
+      success: true,
+      data: {
+        totalTodos,
+        totalActivos,
+        totalInactivos,
+        totalSinActivo,
+        porAntiguedad: {
+          ultimos7d,
+          ultimos30d,
+          ultimos60d,
+          mas60d,
+        },
+      },
+    });
+  } catch (error) {
+    console.error('Error diagnostico:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
