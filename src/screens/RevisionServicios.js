@@ -15,6 +15,7 @@ import {
 import DateTimePicker from '@react-native-community/datetimepicker';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
+import PrioridadBadge from '../components/PrioridadBadge';
 
 const ESTADOS = [
   { key: 'TODOS', label: 'Todos' },
