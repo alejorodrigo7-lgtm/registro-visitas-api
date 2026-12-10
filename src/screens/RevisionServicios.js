@@ -422,6 +422,7 @@ const styles = StyleSheet.create({
   limpiarButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
   listaContainer: { flex: 1, padding: 15 },
   servicioCard: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 15, marginBottom: 12 },
+  clienteNombre: { fontSize: 16, fontWeight: '600', color: '#1A1A2E', marginBottom: 8, flexShrink: 0 },
   servicioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
   servicioTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', flex: 1, marginRight: 8 },

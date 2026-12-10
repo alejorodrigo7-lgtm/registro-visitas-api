@@ -449,7 +449,7 @@ const styles = StyleSheet.create({
     shadowRadius: 8,
     elevation: 3,
   },
-  clienteNombre: { fontSize: 16, fontWeight: '700', color: '#1A1A2E', marginBottom: 8, width: '100%' },
+  clienteNombre: { fontSize: 16, fontWeight: '600', color: '#1A1A2E', marginBottom: 8, flexShrink: 0 },
   separador: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 10 },
   infoRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 8 },
   infoText: { flex: 1, fontSize: 13, color: '#4B5563', lineHeight: 18 },
