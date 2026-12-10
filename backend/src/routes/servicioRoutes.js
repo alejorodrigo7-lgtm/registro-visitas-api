@@ -24,6 +24,7 @@ router.get('/estado/:estado', authorize('Admin', 'Jefe', 'Coordinador', 'Tecnico
 router.get('/buscar', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.buscarServicios);
 
 // 📋 Obtener un servicio específico
+router.get('/diagnostico-tomados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomados);
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.getServicio);
 
 // ============================================
@@ -57,6 +58,5 @@ router.get('/mis-servicios', authorize('Tecnico'), servicioController.getMisServ
 // ✅ Eliminar servicio (Admin, Jefe)
 router.delete('/:id', authorize('Admin', 'Jefe'), servicioController.eliminarServicio);
 
-router.get('/diagnostico-tomados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomados);
 
 module.exports = router;
