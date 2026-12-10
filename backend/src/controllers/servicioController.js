@@ -1270,3 +1270,39 @@ exports.diagnosticoTomadosDetalle = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// DIAGNOSTICO: Todos los estados
+// ============================================
+exports.diagnosticoEstados = async (req, res) => {
+  try {
+    const Servicio = require('../models/Servicio');
+
+    const estados = ['TOMADO', 'EJECUTADO', 'PENDIENTE', 'RETROALIMENTADO'];
+    const resultado = {};
+
+    for (const est of estados) {
+      const total = await Servicio.countDocuments({ estado: est });
+      const activos = await Servicio.countDocuments({ estado: est, activo: true });
+      const inactivos = await Servicio.countDocuments({ estado: est, activo: false });
+      const sinActivo = await Servicio.countDocuments({ estado: est, activo: { $exists: false } });
+
+      resultado[est] = { total, activos, inactivos, sinActivo };
+    }
+
+    // Contar los que NO tienen el campo activo
+    const todosSinActivo = await Servicio.countDocuments({ activo: { $exists: false } });
+
+    res.json({
+      success: true,
+      data: {
+        porEstado: resultado,
+        totalSinCampoActivo: todosSinActivo,
+      },
+    });
+  } catch (error) {
+    console.error('Error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};

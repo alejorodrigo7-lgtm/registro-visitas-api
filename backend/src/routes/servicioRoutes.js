@@ -27,6 +27,8 @@ router.get('/buscar', authorize('Admin', 'Jefe', 'Coordinador'), servicioControl
 router.get('/diagnostico-tomados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomados);
 router.get('/diagnostico-tomados-detalle', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoTomadosDetalle);
 
+router.get('/diagnostico-estados', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.diagnosticoEstados);
+
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.getServicio);
 
 // ============================================
