@@ -14,6 +14,7 @@ import {
   Image,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
+import PrioridadBadge from '../components/PrioridadBadge';
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 
@@ -483,6 +484,7 @@ const EjecucionServicio = ({ navigation }) => {
             >
               <View style={styles.servicioHeader}>
                 <Text style={styles.servicioCliente}>{servicio.cliente}</Text>
+              <PrioridadBadge prioridad={servicio.prioridad} fechaLimite={servicio.fechaLimite} />
                 <View style={styles.estadoBadge}>
                   <Text style={styles.estadoBadgeText}>{servicio.estado}</Text>
                 </View>

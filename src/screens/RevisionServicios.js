@@ -173,6 +173,7 @@ const RevisionServicios = ({ navigation }) => {
       >
         <View style={styles.servicioHeader}>
           <Text style={styles.servicioCliente}>{item.cliente}</Text>
+          <PrioridadBadge prioridad={item.prioridad} fechaLimite={item.fechaLimite} />
           <View style={[styles.estadoBadge, { backgroundColor: getEstadoColor(item.estado) }]}>
             <Text style={styles.estadoBadgeText}>{getEstadoLabel(item.estado)}</Text>
           </View>
