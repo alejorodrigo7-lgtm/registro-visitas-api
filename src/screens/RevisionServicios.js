@@ -172,14 +172,15 @@ const RevisionServicios = ({ navigation }) => {
           setModalVisible(true);
         }}
       >
-        <View style={styles.servicioHeader}>
-          <Text style={styles.servicioCliente} numberOfLines={2}>{item.cliente}</Text>
+        <View style={styles.servicioTopRow}>
+          <View style={{ flex: 1 }}>
+            <Text style={styles.servicioCliente} numberOfLines={2}>{item.cliente}</Text>
+            <PrioridadBadge prioridad={item.prioridad} fechaLimite={item.fechaLimite} />
+          </View>
           <View style={[styles.estadoBadge, { backgroundColor: getEstadoColor(item.estado) }]}>
             <Text style={styles.estadoBadgeText}>{getEstadoLabel(item.estado)}</Text>
           </View>
         </View>
-
-        <PrioridadBadge prioridad={item.prioridad} fechaLimite={item.fechaLimite} />
 
         <Text style={styles.servicioInfo}>Servicio: {item.nombreServicio}</Text>
         <Text style={styles.servicioInfo}>Fecha: {formatFecha(item.createdAt)}</Text>
@@ -396,8 +397,9 @@ const styles = StyleSheet.create({
   limpiarButtonText: { color: '#FFFFFF', fontSize: 16, fontWeight: 'bold' },
   listaContainer: { flex: 1, padding: 15 },
   servicioCard: { backgroundColor: '#FFFFFF', borderRadius: 12, padding: 15, marginBottom: 12 },
-  servicioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
-  servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', flex: 1, marginRight: 8, lineHeight: 20 },
+  servicioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  servicioTopRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 8 },
+  servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', marginBottom: 4 },
   estadoBadge: { paddingHorizontal: 10, paddingVertical: 3, borderRadius: 12 },
   estadoBadgeText: { color: '#FFFFFF', fontSize: 11, fontWeight: '500' },
   servicioInfo: { fontSize: 14, color: '#636E72', marginVertical: 2 },
