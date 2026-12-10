@@ -173,7 +173,18 @@ const EjecucionServicio = ({ navigation }) => {
         serviciosData = response.data;
       }
 
-      setServicios(serviciosData);
+      // Ordenar por prioridad y fecha límite
+      const ORDEN_PRIORIDAD = { VITAL: 0, URGENTE: 1, ALTA: 2, MEDIA: 3, BAJA: 4 };
+      const serviciosOrdenados = [...serviciosData].sort((a, b) => {
+        const pA = ORDEN_PRIORIDAD[a.prioridad] !== undefined ? ORDEN_PRIORIDAD[a.prioridad] : 5;
+        const pB = ORDEN_PRIORIDAD[b.prioridad] !== undefined ? ORDEN_PRIORIDAD[b.prioridad] : 5;
+        if (pA !== pB) return pA - pB;
+        const fA = a.fechaLimite ? new Date(a.fechaLimite).getTime() : Infinity;
+        const fB = b.fechaLimite ? new Date(b.fechaLimite).getTime() : Infinity;
+        return fA - fB;
+      });
+
+      setServicios(serviciosOrdenados);
 
       if (serviciosData.length === 0) {
         setDebugInfo(`⚠️ No hay servicios en TOMADO`);
