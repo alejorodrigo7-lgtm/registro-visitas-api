@@ -499,9 +499,12 @@ exports.getServicios = async (req, res) => {
   const inicio = Date.now();
   try {
     const filtroFechas = getFiltroFechas(req);
-    let query = { 
+    let query = {
       activo: true,
-      createdAt: filtroFechas
+      $or: [
+        { estado: 'TOMADO' },
+        { estado: { $ne: 'TOMADO' }, createdAt: filtroFechas },
+      ],
     };
 
     console.log('========================================');
