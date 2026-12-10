@@ -166,26 +166,52 @@ const RevisionServicios = ({ navigation }) => {
     return (
       <TouchableOpacity
         key={item._id}
-        style={styles.servicioCard}
+        style={[styles.servicioCard, { borderLeftColor: getEstadoColor(item.estado) }]}
         onPress={() => {
           setServicioSeleccionado(item);
           setModalVisible(true);
         }}
+        activeOpacity={0.7}
       >
-        <View style={styles.servicioTopRow}>
-          <Text style={styles.servicioCliente} numberOfLines={2}>{item.cliente}</Text>
+        <Text style={styles.clienteNombre} numberOfLines={3}>{item.cliente}</Text>
+
+        <PrioridadBadge prioridad={item.prioridad} fechaLimite={item.fechaLimite} />
+
+        <View style={styles.separador} />
+
+        <View style={styles.infoRow}>
+          <Ionicons name="construct-outline" size={16} color="#6B7280" />
+          <Text style={styles.infoText}>{item.nombreServicio}</Text>
+        </View>
+
+        <View style={styles.infoRow}>
+          <Ionicons name="location-outline" size={16} color="#6B7280" />
+          <Text style={styles.infoText}>{item.direccion || 'Sin dirección'}</Text>
+        </View>
+
+        <View style={styles.infoRow}>
+          <Ionicons name="call-outline" size={16} color="#6B7280" />
+          <Text style={styles.infoText}>{item.telefono || 'Sin teléfono'}</Text>
+        </View>
+
+        <View style={styles.infoRow}>
+          <Ionicons name="person-outline" size={16} color="#6B7280" />
+          <Text style={styles.infoText}>{item.tecnico?.nombre || item.tecnicoAsignado?.nombre || 'Sin técnico'}</Text>
+        </View>
+
+        <View style={styles.footerRow}>
+          {item.imagen ? (
+            <View style={styles.imagenBadge}>
+              <Ionicons name="image-outline" size={14} color="#6C5CE7" />
+              <Text style={styles.imagenBadgeText}>Imagen adjunta</Text>
+            </View>
+          ) : (
+            <Text style={styles.sinImagen}>Sin imagen</Text>
+          )}
           <View style={[styles.estadoBadge, { backgroundColor: getEstadoColor(item.estado) }]}>
             <Text style={styles.estadoBadgeText}>{getEstadoLabel(item.estado)}</Text>
           </View>
         </View>
-
-        <PrioridadBadge prioridad={item.prioridad} fechaLimite={item.fechaLimite} />
-
-        <Text style={styles.servicioInfo}>Servicio: {item.nombreServicio}</Text>
-        <Text style={styles.servicioInfo}>Fecha: {formatFecha(item.createdAt)}</Text>
-        <Text style={styles.servicioInfo}>Tecnico: {item.tecnico?.nombre || item.tecnicoAsignado?.nombre || 'N/A'}</Text>
-        <Text style={styles.servicioInfo}>Jefe: {item.jefe?.nombre || item.jefeAsignado?.nombre || 'N/A'}</Text>
-        <Text style={styles.servicioInfo}>Responsable: {item.responsable || 'N/A'}</Text>
       </TouchableOpacity>
     );
   };

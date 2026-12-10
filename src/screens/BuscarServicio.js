@@ -153,34 +153,44 @@ const BuscarServicio = ({ navigation }) => {
                   onPress={() => verDetalle(servicio)}
                   activeOpacity={0.7}
                 >
-                  <View style={styles.servicioTopRow}>
-                    <Text style={styles.servicioCliente} numberOfLines={2}>{servicio.cliente}</Text>
-                    <View style={[styles.estadoBadge, { backgroundColor: getEstadoColor(servicio.estado) }]}>
-                      <Text style={styles.estadoBadgeText}>{servicio.estado}</Text>
-                    </View>
-                  </View>
+                  <Text style={styles.clienteNombre} numberOfLines={3}>{servicio.cliente}</Text>
 
                   <PrioridadBadge prioridad={servicio.prioridad} fechaLimite={servicio.fechaLimite} />
 
-                  <Text style={styles.servicioInfo}>📋 {servicio.codigoIdentificador}</Text>
-                  <Text style={styles.servicioInfo}>🔧 {servicio.nombreServicio}</Text>
-                  <Text style={styles.servicioInfo}>📍 {servicio.direccion}</Text>
+                  <View style={styles.separador} />
 
-                  {servicio.imagen && (
-                    <View style={styles.imagenContainer}>
-                      <Image 
-                        source={{ uri: servicio.imagen }} 
-                        style={styles.imagenMiniatura}
-                        resizeMode="cover"
-                      />
+                  <View style={styles.infoRow}>
+                    <Ionicons name="construct-outline" size={16} color="#6B7280" />
+                    <Text style={styles.infoText}>{servicio.nombreServicio}</Text>
+                  </View>
+
+                  <View style={styles.infoRow}>
+                    <Ionicons name="location-outline" size={16} color="#6B7280" />
+                    <Text style={styles.infoText}>{servicio.direccion}</Text>
+                  </View>
+
+                  <View style={styles.infoRow}>
+                    <Ionicons name="call-outline" size={16} color="#6B7280" />
+                    <Text style={styles.infoText}>{servicio.telefono || 'Sin teléfono'}</Text>
+                  </View>
+
+                  <View style={styles.infoRow}>
+                    <Ionicons name="person-outline" size={16} color="#6B7280" />
+                    <Text style={styles.infoText}>{servicio.tecnicoAsignado?.nombre || servicio.tecnico?.nombre || 'Sin técnico'}</Text>
+                  </View>
+
+                  <View style={styles.footerRow}>
+                    {servicio.imagen ? (
+                      <View style={styles.imagenBadge}>
+                        <Ionicons name="image-outline" size={14} color="#6C5CE7" />
+                        <Text style={styles.imagenBadgeText}>Imagen adjunta</Text>
+                      </View>
+                    ) : (
+                      <Text style={styles.sinImagen}>Sin imagen</Text>
+                    )}
+                    <View style={[styles.estadoBadge, { backgroundColor: getEstadoColor(servicio.estado) }]}>
+                      <Text style={styles.estadoBadgeText}>{servicio.estado}</Text>
                     </View>
-                  )}
-
-                  <View style={styles.servicioFooter}>
-                    <Text style={styles.servicioTecnico}>
-                      👤 {servicio.tecnicoAsignado?.nombre || 'Sin técnico'}
-                    </Text>
-                    <Ionicons name="chevron-forward-outline" size={20} color="#B2BEC3" />
                   </View>
                 </TouchableOpacity>
               ))}
@@ -429,16 +439,25 @@ const styles = StyleSheet.create({
   },
   servicioCard: {
     backgroundColor: '#FFFFFF',
-    borderRadius: 12,
+    borderRadius: 14,
     padding: 16,
     marginBottom: 12,
     borderLeftWidth: 4,
     shadowColor: '#000',
     shadowOffset: { width: 0, height: 2 },
-    shadowOpacity: 0.05,
-    shadowRadius: 4,
-    elevation: 2,
+    shadowOpacity: 0.08,
+    shadowRadius: 8,
+    elevation: 3,
   },
+  clienteNombre: { fontSize: 16, fontWeight: '700', color: '#1A1A2E', marginBottom: 8, lineHeight: 22 },
+  separador: { height: 1, backgroundColor: '#F3F4F6', marginVertical: 10 },
+  infoRow: { flexDirection: 'row', alignItems: 'center', marginTop: 6, gap: 8 },
+  infoText: { flex: 1, fontSize: 13, color: '#4B5563', lineHeight: 18 },
+  footerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', marginTop: 12, paddingTop: 10, borderTopWidth: 1, borderTopColor: '#F3F4F6' },
+  imagenBadge: { flexDirection: 'row', alignItems: 'center', gap: 4, backgroundColor: '#F0EBFF', paddingHorizontal: 10, paddingVertical: 5, borderRadius: 8 },
+  imagenBadgeText: { fontSize: 11, color: '#6C5CE7', fontWeight: '600' },
+  sinImagen: { fontSize: 11, color: '#9CA3AF', fontStyle: 'italic' },
+
   servicioHeader: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'flex-start', marginBottom: 4 },
   servicioTopRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
   servicioCliente: { fontSize: 15, fontWeight: '700', color: '#2D3436', flex: 1, marginRight: 8 },
