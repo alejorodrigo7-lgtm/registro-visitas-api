@@ -48,7 +48,8 @@ async function obtenerSaldoDiaAnterior(zona, fecha) {
     
     const ultimoCuadre = await CuadreCaja.findOne({ 
       zona,
-      fecha: { $lt: fechaAnterior }
+      fecha: { $lt: fechaAnterior },
+      cerrado: true
     }).sort({ fecha: -1 });
     
     if (ultimoCuadre) {
