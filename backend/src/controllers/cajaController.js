@@ -431,27 +431,31 @@ exports.getCuadre = async (req, res) => {
       if (cuadre.cerrado) {
         console.log(`📊 Cuadre CERRADO - No se modifica`);
       } 
-      else if (cuadre.ingresos.length === 0 && cuadre.pagos.length === 0) {
-        console.log(`📊 Cuadre abierto sin movimientos, verificando herencia del dia anterior...`);
-        
-        const saldoAnterior = await obtenerSaldoDiaAnterior(zona, fecha);
-        console.log(`📊 Saldo anterior obtenido: ${saldoAnterior}`);
-        
-        if (saldoAnterior > 0) {
-          console.log(`📊 ACTUALIZANDO saldo de ${cuadre.saldoInicial} a ${saldoAnterior}`);
-          cuadre.saldoInicial = saldoAnterior;
-          cuadre.saldoDisponible = saldoAnterior;
-          await cuadre.save();
-          console.log(`📊 Cuadre ACTUALIZADO para ${zona} - ${fecha} con saldo: ${saldoAnterior}`);
+      else if (!cuadre.cerrado) {
+          // Re-heredar saldo anterior SIEMPRE que el cuadre este abierto
+          // (por si el cuadre del dia anterior se cerro DESPUES de crear este)
+          console.log('Cuadre abierto, verificando herencia del dia anterior...');
+
+          const saldoAnterior = await obtenerSaldoDiaAnterior(zona, fecha);
+          console.log('Saldo anterior obtenido: ' + saldoAnterior);
+
+          if (saldoAnterior !== cuadre.saldoInicial) {
+            console.log('ACTUALIZANDO saldoInicial de ' + cuadre.saldoInicial + ' a ' + saldoAnterior);
+            cuadre.saldoInicial = saldoAnterior;
+            const totalIngresos = cuadre.ingresos.reduce((sum, i) => sum + i.monto, 0);
+            const totalPagos = cuadre.pagos.reduce((sum, p) => sum + p.monto, 0);
+            cuadre.saldoDisponible = saldoAnterior + totalIngresos - totalPagos;
+            await cuadre.save();
+            console.log('Cuadre ACTUALIZADO: saldoInicial=' + saldoAnterior + ', saldoDisponible=' + cuadre.saldoDisponible);
+          } else {
+            console.log('Saldo inicial ya correcto (' + saldoAnterior + ')');
+          }
         } else {
-          console.log(`📊 No hay saldo anterior disponible, se mantiene en 0`);
+          console.log('Cuadre CERRADO - No se modifica');
         }
-      } else {
-        console.log(`📊 Cuadre con movimientos - No se modifica`);
       }
-    }
-    
-    res.json({
+
+      res.json({
       success: true,
       data: cuadre,
     });
@@ -615,10 +619,61 @@ exports.agregarPago = async (req, res) => {
 };
 
 // Cerrar cuadre del día para una zona
+// ============================================
+// RECALCULAR CUADRES POSTERIORES ABIERTOS
+// ============================================
+async function recalcularCuadresPosteriores(zona, fechaCierre) {
+  const resultado = { actualizados: 0, detalles: [] };
+
+  const posteriores = await CuadreCaja.find({
+    zona,
+    fecha: { $gt: fechaCierre },
+    cerrado: false,
+  }).sort({ fecha: 1 });
+
+  if (posteriores.length === 0) {
+    console.log('[recalcularPosteriores] No hay cuadres abiertos posteriores para ' + zona);
+    return resultado;
+  }
+
+  console.log('[recalcularPosteriores] ' + posteriores.length + ' cuadres abiertos posteriores para ' + zona);
+
+  for (const c of posteriores) {
+    const anterior = await CuadreCaja.findOne({
+      zona,
+      fecha: { $lt: c.fecha },
+      cerrado: true,
+    }).sort({ fecha: -1 });
+
+    const saldoAnterior = anterior ? anterior.saldoDisponible : 0;
+
+    if (saldoAnterior !== c.saldoInicial) {
+      console.log('[recalcularPosteriores] ' + zona + ' ' + c.fecha + ': saldoInicial ' + c.saldoInicial + ' -> ' + saldoAnterior);
+
+      c.saldoInicial = saldoAnterior;
+      const totalIngresos = c.ingresos.reduce((sum, i) => sum + i.monto, 0);
+      const totalPagos = c.pagos.reduce((sum, p) => sum + p.monto, 0);
+      c.saldoDisponible = saldoAnterior + totalIngresos - totalPagos;
+
+      await c.save();
+      resultado.actualizados++;
+      resultado.detalles.push({
+        fecha: c.fecha,
+        saldoInicialNuevo: saldoAnterior,
+        saldoDisponibleNuevo: c.saldoDisponible,
+      });
+    } else {
+      console.log('[recalcularPosteriores] ' + zona + ' ' + c.fecha + ': saldoInicial ya correcto (' + saldoAnterior + ')');
+    }
+  }
+
+  return resultado;
+}
+
 exports.cerrarCuadre = async (req, res) => {
   try {
     const { id } = req.params;
-    
+
     const cuadre = await CuadreCaja.findById(id);
     if (!cuadre) {
       return res.status(404).json({
@@ -626,75 +681,43 @@ exports.cerrarCuadre = async (req, res) => {
         message: 'Cuadre no encontrado',
       });
     }
-    
+
     if (cuadre.cerrado) {
       return res.status(400).json({
         success: false,
-        message: 'Este cuadre ya está cerrado',
+        message: 'Este cuadre ya esta cerrado',
       });
     }
-    
+
     const totalIngresos = cuadre.ingresos.reduce((sum, i) => sum + i.monto, 0);
     const totalPagos = cuadre.pagos.reduce((sum, p) => sum + p.monto, 0);
     cuadre.saldoDisponible = cuadre.saldoInicial + totalIngresos - totalPagos;
-    
+
     cuadre.cerrado = true;
     cuadre.fechaCierre = new Date();
     await cuadre.save();
 
-    // ============================================
-    // ACTUALIZAR SALDO INICIAL DEL DIA SIGUIENTE
-    // ============================================
+    console.log('OK: Cuadre CERRADO para ' + cuadre.zona + ' - ' + cuadre.fecha);
+    console.log('OK: Saldo Final: ' + cuadre.saldoDisponible);
+
     try {
-      const fechaPartes = cuadre.fecha.split('-');
-      const fechaObj = new Date(parseInt(fechaPartes[0]), parseInt(fechaPartes[1]) - 1, parseInt(fechaPartes[2]));
-      fechaObj.setDate(fechaObj.getDate() + 1);
-      const y = fechaObj.getFullYear();
-      const m = String(fechaObj.getMonth() + 1).padStart(2, '0');
-      const d = String(fechaObj.getDate()).padStart(2, '0');
-      const fechaSiguiente = y + '-' + m + '-' + d;
-
-      const cuadreSiguiente = await CuadreCaja.findOne({
-        zona: cuadre.zona,
-        fecha: fechaSiguiente,
-        cerrado: false
-      });
-
-      if (cuadreSiguiente && cuadreSiguiente.ingresos.length === 0 && cuadreSiguiente.pagos.length === 0) {
-        const saldoFinalAnterior = cuadre.saldoDisponible;
-        console.log('[cerrarCuadre] Actualizando saldo del dia siguiente (' + fechaSiguiente + '): ' + cuadreSiguiente.saldoInicial + ' -> ' + saldoFinalAnterior);
-        cuadreSiguiente.saldoInicial = saldoFinalAnterior;
-        cuadreSiguiente.saldoDisponible = saldoFinalAnterior;
-        await cuadreSiguiente.save();
-      } else if (cuadreSiguiente) {
-        console.log('[cerrarCuadre] Cuadre del dia siguiente (' + fechaSiguiente + ') tiene movimientos, no se modifica');
-      } else {
-        console.log('[cerrarCuadre] No existe cuadre del dia siguiente (' + fechaSiguiente + '), se creara al consultarlo');
-      }
+      const resultado = await recalcularCuadresPosteriores(cuadre.zona, cuadre.fecha);
+      console.log('[cerrarCuadre] Recalculados ' + resultado.actualizados + ' cuadres posteriores');
     } catch (err) {
-      console.error('[cerrarCuadre] Error actualizando saldo siguiente:', err);
+      console.error('[cerrarCuadre] Error recalculando posteriores:', err);
     }
-    
-    console.log(`✅ Cuadre CERRADO para ${cuadre.zona} - ${cuadre.fecha}`);
-    console.log(`✅ Saldo Final: ${cuadre.saldoDisponible}`);
-    
+
     res.json({
       success: true,
-      message: `Cuadre de ${cuadre.zona} cerrado correctamente`,
+      message: 'Cuadre de ' + cuadre.zona + ' cerrado correctamente',
       data: cuadre,
     });
   } catch (error) {
-    console.error('❌ Error cerrarCuadre:', error);
+    console.error('ERROR cerrarCuadre:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
 
-// ============================================
-// ✅ ENVIAR CORREO CON RESUMEN DE LAS 3 ZONAS CON DETALLE DE MOVIMIENTOS (A 3 DESTINATARIOS)
-// ============================================
-// ============================================
-// GENERAR HTML DEL RESUMEN DE CUADRE
-// ============================================
 function generarHTMLResumen(cuadres, fecha, nuevoIntento) {
   let resumen = `
     <html>
