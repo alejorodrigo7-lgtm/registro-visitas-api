@@ -11,37 +11,37 @@ const CATEGORIAS = {
   servicios: {
     modelo: Servicio,
     filtro: (id) => ({ codigoIdentificador: id }),
-    campos: 'cliente codigoIdentificador tipoServicio estado prioridad fechaLimite direccion tecnico createdAt',
+    campos: 'cliente codigoIdentificador barrio direccion telefono telefonos nombreServicio observaciones responsable responsableId tecnico jefe imagen prioridad slaHoras fechaLimite ultimaAlerta alertasEnviadas estado ejecucion retroalimentacion origen revisadoPorGestion gestionPor fechaGestion segundaObservacion tipoGestion telefonoContacto tipoContacto activo createdAt updatedAt',
     orden: { createdAt: -1 },
   },
   ajustes: {
     modelo: Ajuste,
     filtro: (id) => ({ 'cliente.numeroDocumento': id }),
-    campos: 'cliente valorAjuste motivoAjuste estado notas createdAt',
+    campos: 'cliente adminAsignado valorAjuste motivoAjuste estado notaAprobacion notaDenegacion creadoPor revisadoPor createdAt updatedAt',
     orden: { createdAt: -1 },
   },
   visitas: {
     modelo: Visita,
     filtro: (id) => ({ codigoCliente: id }),
-    campos: 'cliente codigoCliente fecha tecnicoNombre observaciones createdAt',
+    campos: 'cliente identificador codigoCliente barrio direccion telefono tipo monto observaciones foto estado tecnico tecnicoNombre ubicacion fecha createdAt updatedAt',
     orden: { fecha: -1, createdAt: -1 },
   },
   desconexiones: {
     modelo: DesconexionReconexion,
     filtro: (id) => ({ codigoCliente: id, tipo: 'DESCONEXION' }),
-    campos: 'cliente codigoCliente tipo fecha observaciones estado realizadoPorNombre createdAt',
+    campos: 'tipo cliente codigoCliente fecha observaciones estado creadoPor creadoPorNombre realizadoPor realizadoPorNombre fechaRealizado anuladoPor anuladoPorNombre fechaAnulado createdAt updatedAt',
     orden: { fecha: -1, createdAt: -1 },
   },
   reconexiones: {
     modelo: DesconexionReconexion,
     filtro: (id) => ({ codigoCliente: id, tipo: 'RECONEXION' }),
-    campos: 'cliente codigoCliente tipo fecha observaciones estado realizadoPorNombre createdAt',
+    campos: 'tipo cliente codigoCliente fecha observaciones estado creadoPor creadoPorNombre realizadoPor realizadoPorNombre fechaRealizado anuladoPor anuladoPorNombre fechaAnulado createdAt updatedAt',
     orden: { fecha: -1, createdAt: -1 },
   },
   transferencias: {
     modelo: Transferencia,
     filtro: (id) => ({ codigoIdentificador: id }),
-    campos: 'nombreUsuario codigoIdentificador numeroDocumento valor fechaTransferencia zonaSector bancoCuenta estado createdAt',
+    campos: 'responsable responsableId fechaTransferencia codigoIdentificador nombreUsuario numeroDocumento valor zonaSector barrio bancoCuenta soporte imagenComprobante estado notaDenegacion denegadoPor fechaDenegacion confirmadoPor fechaConfirmacion createdAt updatedAt',
     orden: { fechaTransferencia: -1, createdAt: -1 },
   },
 };
