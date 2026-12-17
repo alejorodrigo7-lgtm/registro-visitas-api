@@ -16,76 +16,270 @@ const CATEGORIAS = [
   { key: 'transferencias', titulo: 'Transferencias', icono: 'card', color: '#A29BFE' },
 ];
 
-// Campos a mostrar en el modal de detalle, por categoria
-const CAMPOS_DETALLE = {
+// Secciones del modal de detalle por categoria
+// Cada seccion: { titulo, campos: [{ key, label, tipo }] }
+const DETALLE = {
   servicios: [
-    { key: 'cliente', label: 'Cliente' },
-    { key: 'codigoIdentificador', label: 'Codigo identificador' },
-    { key: 'tipoServicio', label: 'Tipo de servicio' },
-    { key: 'estado', label: 'Estado' },
-    { key: 'prioridad', label: 'Prioridad' },
-    { key: 'fechaLimite', label: 'Fecha limite', tipo: 'fecha' },
-    { key: 'direccion', label: 'Direccion' },
-    { key: 'tecnico', label: 'Tecnico' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: 'cliente', label: 'Cliente' },
+        { key: 'codigoIdentificador', label: 'Codigo identificador' },
+        { key: 'nombreServicio', label: 'Tipo de servicio' },
+        { key: 'estado', label: 'Estado' },
+        { key: 'prioridad', label: 'Prioridad' },
+        { key: 'slaHoras', label: 'SLA (horas)' },
+        { key: 'fechaLimite', label: 'Fecha limite', tipo: 'fecha' },
+        { key: 'barrio', label: 'Barrio' },
+        { key: 'direccion', label: 'Direccion' },
+        { key: 'telefono', label: 'Telefono' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'responsable', label: 'Creado por (responsable)' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'tecnico.nombre', label: 'Tecnico asignado' },
+        { key: 'jefe.nombre', label: 'Jefe' },
+        { key: 'origen', label: 'Origen' },
+        { key: 'revisadoPorGestion', label: 'Revisado por gestion', tipo: 'bool' },
+        { key: 'fechaGestion', label: 'Fecha de gestion', tipo: 'fecha' },
+        { key: 'tipoGestion', label: 'Tipo de gestion' },
+        { key: 'segundaObservacion', label: 'Segunda observacion' },
+        { key: 'telefonoContacto', label: 'Telefono de contacto' },
+        { key: 'tipoContacto', label: 'Tipo de contacto' },
+        { key: 'updatedAt', label: 'Ultima actualizacion', tipo: 'fecha' },
+      ],
+    },
+    {
+      titulo: 'Ejecucion',
+      campos: [
+        { key: 'ejecucion.responsableEjecucion', label: 'Ejecutado por' },
+        { key: 'ejecucion.fechaEjecucion', label: 'Fecha de ejecucion', tipo: 'fecha' },
+        { key: 'ejecucion.observaciones', label: 'Observaciones de ejecucion' },
+        { key: 'ejecucion.macEquipo', label: 'MAC equipo' },
+        { key: 'ejecucion.macRepetidor', label: 'MAC repetidor' },
+        { key: 'ejecucion.snReceptor', label: 'SN receptor' },
+        { key: 'ejecucion.materiales', label: 'Materiales usados', tipo: 'materiales' },
+      ],
+    },
+    {
+      titulo: 'Retroalimentacion',
+      campos: [
+        { key: 'retroalimentacion.responsable', label: 'Responsable' },
+        { key: 'retroalimentacion.fecha', label: 'Fecha', tipo: 'fecha' },
+        { key: 'retroalimentacion.observaciones', label: 'Observaciones' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [
+        { key: '_id', label: 'ID del registro' },
+        { key: 'activo', label: 'Activo', tipo: 'bool' },
+      ],
+    },
   ],
   ajustes: [
-    { key: 'cliente.numeroDocumento', label: 'Documento del cliente' },
-    { key: 'valorAjuste', label: 'Valor del ajuste', tipo: 'monto' },
-    { key: 'motivoAjuste', label: 'Motivo' },
-    { key: 'estado', label: 'Estado' },
-    { key: 'notas', label: 'Notas' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: 'cliente.nombre', label: 'Cliente' },
+        { key: 'cliente.numeroDocumento', label: 'Documento' },
+        { key: 'cliente.barrio', label: 'Barrio' },
+        { key: 'cliente.direccion', label: 'Direccion' },
+        { key: 'cliente.telefono', label: 'Telefono' },
+        { key: 'valorAjuste', label: 'Valor del ajuste', tipo: 'monto' },
+        { key: 'motivoAjuste', label: 'Motivo' },
+        { key: 'estado', label: 'Estado' },
+        { key: 'notaAprobacion', label: 'Nota de aprobacion' },
+        { key: 'notaDenegacion', label: 'Nota de denegacion' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'creadoPor.nombre', label: 'Creado por' },
+        { key: 'creadoPor.rol', label: 'Rol del creador' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'adminAsignado.nombre', label: 'Admin asignado' },
+        { key: 'adminAsignado.rol', label: 'Rol del admin' },
+        { key: 'revisadoPor.nombre', label: 'Revisado por' },
+        { key: 'revisadoPor.rol', label: 'Rol del revisor' },
+        { key: 'revisadoPor.fecha', label: 'Fecha de revision', tipo: 'fecha' },
+        { key: 'updatedAt', label: 'Ultima actualizacion', tipo: 'fecha' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [{ key: '_id', label: 'ID del registro' }],
+    },
   ],
   visitas: [
-    { key: 'cliente', label: 'Cliente' },
-    { key: 'codigoCliente', label: 'Codigo del cliente' },
-    { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
-    { key: 'tecnicoNombre', label: 'Tecnico' },
-    { key: 'observaciones', label: 'Observaciones' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: 'cliente', label: 'Cliente' },
+        { key: 'identificador', label: 'Identificador' },
+        { key: 'codigoCliente', label: 'Codigo del cliente' },
+        { key: 'tipo', label: 'Tipo de visita' },
+        { key: 'estado', label: 'Estado' },
+        { key: 'monto', label: 'Monto', tipo: 'monto' },
+        { key: 'barrio', label: 'Barrio' },
+        { key: 'direccion', label: 'Direccion' },
+        { key: 'telefono', label: 'Telefono' },
+        { key: 'observaciones', label: 'Observaciones' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'tecnicoNombre', label: 'Tecnico' },
+        { key: 'fecha', label: 'Fecha de visita', tipo: 'fecha' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'updatedAt', label: 'Ultima actualizacion', tipo: 'fecha' },
+        { key: 'ubicacion.latitude', label: 'Latitud' },
+        { key: 'ubicacion.longitude', label: 'Longitud' },
+        { key: 'ubicacion.address', label: 'Direccion registrada' },
+        { key: 'ubicacion.registradaEn', label: 'Ubicacion registrada en', tipo: 'fecha' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [{ key: '_id', label: 'ID del registro' }],
+    },
   ],
   desconexiones: [
-    { key: 'cliente', label: 'Cliente' },
-    { key: 'codigoCliente', label: 'Codigo del cliente' },
-    { key: 'tipo', label: 'Tipo' },
-    { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
-    { key: 'estado', label: 'Estado' },
-    { key: 'observaciones', label: 'Observaciones' },
-    { key: 'realizadoPorNombre', label: 'Realizado por' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: 'tipo', label: 'Tipo' },
+        { key: 'cliente', label: 'Cliente' },
+        { key: 'codigoCliente', label: 'Codigo del cliente' },
+        { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
+        { key: 'estado', label: 'Estado' },
+        { key: 'observaciones', label: 'Observaciones' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'creadoPorNombre', label: 'Creado por' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'realizadoPorNombre', label: 'Realizado por' },
+        { key: 'fechaRealizado', label: 'Fecha de realizacion', tipo: 'fecha' },
+        { key: 'anuladoPorNombre', label: 'Anulado por' },
+        { key: 'fechaAnulado', label: 'Fecha de anulacion', tipo: 'fecha' },
+        { key: 'updatedAt', label: 'Ultima actualizacion', tipo: 'fecha' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [{ key: '_id', label: 'ID del registro' }],
+    },
   ],
   reconexiones: [
-    { key: 'cliente', label: 'Cliente' },
-    { key: 'codigoCliente', label: 'Codigo del cliente' },
-    { key: 'tipo', label: 'Tipo' },
-    { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
-    { key: 'estado', label: 'Estado' },
-    { key: 'observaciones', label: 'Observaciones' },
-    { key: 'realizadoPorNombre', label: 'Realizado por' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: 'tipo', label: 'Tipo' },
+        { key: 'cliente', label: 'Cliente' },
+        { key: 'codigoCliente', label: 'Codigo del cliente' },
+        { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
+        { key: 'estado', label: 'Estado' },
+        { key: 'observaciones', label: 'Observaciones' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'creadoPorNombre', label: 'Creado por' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'realizadoPorNombre', label: 'Realizado por' },
+        { key: 'fechaRealizado', label: 'Fecha de realizacion', tipo: 'fecha' },
+        { key: 'anuladoPorNombre', label: 'Anulado por' },
+        { key: 'fechaAnulado', label: 'Fecha de anulacion', tipo: 'fecha' },
+        { key: 'updatedAt', label: 'Ultima actualizacion', tipo: 'fecha' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [{ key: '_id', label: 'ID del registro' }],
+    },
   ],
   transferencias: [
-    { key: 'nombreUsuario', label: 'Cliente' },
-    { key: 'codigoIdentificador', label: 'Codigo identificador' },
-    { key: 'numeroDocumento', label: 'Numero de documento' },
-    { key: 'valor', label: 'Valor', tipo: 'monto' },
-    { key: 'fechaTransferencia', label: 'Fecha de transferencia', tipo: 'fecha' },
-    { key: 'zonaSector', label: 'Zona / sector' },
-    { key: 'bancoCuenta', label: 'Banco / cuenta' },
-    { key: 'estado', label: 'Estado' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: 'nombreUsuario', label: 'Cliente' },
+        { key: 'codigoIdentificador', label: 'Codigo identificador' },
+        { key: 'numeroDocumento', label: 'Numero de documento' },
+        { key: 'valor', label: 'Valor', tipo: 'monto' },
+        { key: 'fechaTransferencia', label: 'Fecha de transferencia', tipo: 'fecha' },
+        { key: 'zonaSector', label: 'Zona / sector' },
+        { key: 'barrio', label: 'Barrio' },
+        { key: 'bancoCuenta', label: 'Banco / cuenta' },
+        { key: 'soporte', label: 'Soporte' },
+        { key: 'estado', label: 'Estado' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'responsable', label: 'Subido por (responsable)' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'confirmadoPor', label: 'Confirmado por (ID)' },
+        { key: 'fechaConfirmacion', label: 'Fecha de confirmacion', tipo: 'fecha' },
+        { key: 'denegadoPor', label: 'Denegado por (ID)' },
+        { key: 'fechaDenegacion', label: 'Fecha de denegacion', tipo: 'fecha' },
+        { key: 'notaDenegacion', label: 'Nota de denegacion' },
+        { key: 'updatedAt', label: 'Ultima actualizacion', tipo: 'fecha' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [
+        { key: '_id', label: 'ID del registro' },
+        { key: 'imagenComprobante', label: 'Comprobante (URL)', tipo: 'imagen' },
+      ],
+    },
   ],
   recibos: [
-    { key: '_tipoRecibo', label: 'Tipo de recibo' },
-    { key: 'clienteNombre', label: 'Cliente' },
-    { key: 'clienteCedula', label: 'Cedula del cliente' },
-    { key: 'clienteDireccion', label: 'Direccion' },
-    { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
-    { key: 'digitadorNombre', label: 'Digitador' },
-    { key: 'digitadorRol', label: 'Rol del digitador' },
-    { key: 'estado', label: 'Estado' },
-    { key: 'createdAt', label: 'Creado', tipo: 'fecha' },
+    {
+      titulo: 'Informacion principal',
+      campos: [
+        { key: '_tipoRecibo', label: 'Tipo de recibo' },
+        { key: 'numeroRC', label: 'Numero de recibo' },
+        { key: 'clienteNombre', label: 'Cliente' },
+        { key: 'clienteCedula', label: 'Cedula del cliente' },
+        { key: 'clienteDireccion', label: 'Direccion' },
+        { key: 'fecha', label: 'Fecha', tipo: 'fecha' },
+        { key: 'subtotal', label: 'Subtotal', tipo: 'monto' },
+        { key: 'total', label: 'Total', tipo: 'monto' },
+        { key: 'formaPago', label: 'Forma de pago' },
+        { key: 'estado', label: 'Estado' },
+        { key: 'observaciones', label: 'Observaciones' },
+      ],
+    },
+    {
+      titulo: 'Auditoria',
+      campos: [
+        { key: 'digitadorNombre', label: 'Digitador' },
+        { key: 'digitadorRol', label: 'Rol del digitador' },
+        { key: 'createdAt', label: 'Fecha de creacion', tipo: 'fecha' },
+        { key: 'solicitadoPor.nombre', label: 'Solicitado por' },
+        { key: 'fechaSolicitud', label: 'Fecha de solicitud', tipo: 'fecha' },
+        { key: 'aprobadoPor.nombre', label: 'Aprobado por' },
+        { key: 'aprobadoPor.fecha', label: 'Fecha de aprobacion', tipo: 'fecha' },
+        { key: 'denegadoPor.nombre', label: 'Denegado por' },
+        { key: 'denegadoPor.fecha', label: 'Fecha de denegacion', tipo: 'fecha' },
+        { key: 'motivoDenegacion', label: 'Motivo de denegacion' },
+      ],
+    },
+    {
+      titulo: 'Metadatos',
+      campos: [{ key: '_id', label: 'ID del registro' }],
+    },
   ],
 };
 
@@ -137,8 +331,8 @@ export default function HistorialScreen() {
     setDetalleVisible(true);
   };
 
-  // Helpers para mostrar valores
   const getValor = (obj, path) => {
+    if (!obj) return undefined;
     return path.split('.').reduce((acc, k) => (acc && acc[k] !== undefined ? acc[k] : undefined), obj);
   };
 
@@ -148,11 +342,19 @@ export default function HistorialScreen() {
       const d = new Date(valor);
       if (isNaN(d.getTime())) return String(valor);
       return d.toLocaleString('es-CO', {
-        day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit',
+        day: '2-digit', month: 'short', year: 'numeric',
+        hour: '2-digit', minute: '2-digit',
       });
     }
-    if (tipo === 'monto') {
-      return '$' + Number(valor).toLocaleString('es-CO');
+    if (tipo === 'monto') return '$' + Number(valor).toLocaleString('es-CO');
+    if (tipo === 'bool') return valor ? 'Si' : 'No';
+    if (tipo === 'materiales') {
+      if (!Array.isArray(valor) || valor.length === 0) return 'Sin materiales registrados';
+      return valor.map((m) => `${m.nombre || 'Material'} x${m.cantidad || 1}`).join(', ');
+    }
+    if (tipo === 'imagen') {
+      if (typeof valor === 'string' && valor.length > 0) return 'Comprobante adjunto (URL)';
+      return 'Sin comprobante';
     }
     if (typeof valor === 'object') return JSON.stringify(valor);
     return String(valor);
@@ -191,6 +393,8 @@ export default function HistorialScreen() {
       </View>
     );
   }
+
+  const secciones = DETALLE[catActiva] || [];
 
   return (
     <View style={styles.container}>
@@ -247,16 +451,22 @@ export default function HistorialScreen() {
                 <Ionicons name="close" size={24} color="#2D3436" />
               </TouchableOpacity>
             </View>
-            <ScrollView style={{ maxHeight: 500 }}>
-              {(CAMPOS_DETALLE[catActiva] || []).map((campo) => {
-                const valor = getValor(registroSeleccionado, campo.key);
-                return (
-                  <View key={campo.key} style={styles.detalleRow}>
-                    <Text style={styles.detalleLabel}>{campo.label}</Text>
-                    <Text style={styles.detalleValor}>{formatearValor(valor, campo.tipo)}</Text>
-                  </View>
-                );
-              })}
+            <ScrollView style={{ maxHeight: 550 }}>
+              {secciones.map((seccion) => (
+                <View key={seccion.titulo} style={styles.seccion}>
+                  <Text style={styles.seccionTitulo}>{seccion.titulo}</Text>
+                  {seccion.campos.map((campo) => {
+                    const valor = getValor(registroSeleccionado, campo.key);
+                    const texto = formatearValor(valor, campo.tipo);
+                    return (
+                      <View key={campo.key} style={styles.detalleRow}>
+                        <Text style={styles.detalleLabel}>{campo.label}</Text>
+                        <Text style={styles.detalleValor}>{texto}</Text>
+                      </View>
+                    );
+                  })}
+                </View>
+              ))}
             </ScrollView>
           </View>
         </View>
@@ -275,14 +485,14 @@ function RegistroItem({ item, categoria, onPress }) {
   let detalle = '';
 
   if (categoria === 'servicios') {
-    titulo = item.tipoServicio || 'Servicio';
+    titulo = item.nombreServicio || 'Servicio';
     detalle = `Estado: ${item.estado || '-'} · Prioridad: ${item.prioridad || '-'}`;
   } else if (categoria === 'ajustes') {
     titulo = `Ajuste $${item.valorAjuste || 0}`;
     detalle = `Motivo: ${item.motivoAjuste || '-'} · Estado: ${item.estado || '-'}`;
   } else if (categoria === 'visitas') {
-    titulo = 'Visita';
-    detalle = `Tecnico: ${item.tecnicoNombre || '-'}`;
+    titulo = item.tipo || 'Visita';
+    detalle = `Tecnico: ${item.tecnicoNombre || '-'} · Estado: ${item.estado || '-'}`;
   } else if (categoria === 'desconexiones' || categoria === 'reconexiones') {
     titulo = item.tipo || categoria;
     detalle = `Estado: ${item.estado || '-'} · ${item.observaciones || ''}`;
@@ -348,15 +558,20 @@ const styles = StyleSheet.create({
   },
   modalContent: {
     backgroundColor: '#FFF', borderRadius: 16, padding: 20,
-    width: '90%', maxWidth: 500,
+    width: '92%', maxWidth: 520,
   },
   modalHeader: {
     flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center',
-    marginBottom: 16, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', paddingBottom: 12,
+    marginBottom: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0', paddingBottom: 12,
   },
   modalTitle: { fontSize: 18, fontWeight: 'bold', color: '#2D3436' },
+  seccion: { marginBottom: 16 },
+  seccionTitulo: {
+    fontSize: 13, fontWeight: 'bold', color: '#6C5CE7',
+    marginBottom: 6, textTransform: 'uppercase',
+  },
   detalleRow: {
-    paddingVertical: 10, borderBottomWidth: 1, borderBottomColor: '#F5F6FA',
+    paddingVertical: 8, borderBottomWidth: 1, borderBottomColor: '#F5F6FA',
   },
   detalleLabel: { fontSize: 12, color: '#636E72', marginBottom: 2 },
   detalleValor: { fontSize: 15, color: '#2D3436', fontWeight: '500' },
