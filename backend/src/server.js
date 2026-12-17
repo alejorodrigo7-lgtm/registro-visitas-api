@@ -244,6 +244,7 @@ app.use('/api/auth/register', registerLimiter);
 app.use('/api/visitas', visitasLimiter);
 app.use('/api/asistencia', asistenciaLimiter);
 app.use('/api/notificaciones', notificacionesLimiter);
+app.use('/api/historial', require('./routes/historialRoutes'));
 
 // ============================================
 // RUTA DE PRUEBA PARA NOTIFICACIONES
