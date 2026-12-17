@@ -247,6 +247,7 @@ const MenuPrincipal = ({ navigation }) => {
     { id: 'TransferenciasMenu', label: 'Transferencias', icon: 'swap-horizontal-outline', show: true, badge: pendientes.transferencias },
     { id: 'ServiciosMenu', label: 'Servicios', icon: 'construct-outline', show: true, badge: pendientes.servicios },
     { id: 'Ajustes', label: 'Ajustes', icon: 'construct-outline', show: true },
+    { id: 'Historial', label: 'Historial', icon: 'time-outline', show: true },
     { id: 'GestionUsuarios', label: 'Gestión de Usuarios', icon: 'people-outline', show: isAdmin, badge: 0 },
     { id: 'Dashboard', label: 'Dashboard', icon: 'stats-chart-outline', show: isAdminOrJefe },
     { id: 'Reportes', label: 'Reportes', icon: 'document-text-outline', show: isAdminOrJefe },

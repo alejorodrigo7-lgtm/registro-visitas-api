@@ -42,6 +42,7 @@ import Alertas from './src/screens/Alertas';
 import NotificacionesScreen from './src/screens/NotificacionesScreen';
 import DashboardScreen from './src/screens/DashboardScreen';
 import AjustesScreen from './src/screens/AjustesScreen';
+import HistorialScreen from './src/screens/HistorialScreen';
 
 // Transferencias
 import TransferenciasMenu from './src/screens/TransferenciasMenu';
@@ -175,6 +176,7 @@ const ThemedNavigation = () => {
         
         <Stack.Screen name="Dashboard" component={DashboardScreen} options={{ title: 'ðŸ“Š Dashboard' }} />
         <Stack.Screen name="Ajustes" component={AjustesScreen} options={{ title: '⚙️ Ajustes' }} />
+        <Stack.Screen name="Historial" component={HistorialScreen} options={{ title: 'Historial' }} />
         <Stack.Screen name="Notificaciones" component={NotificacionesScreen} options={{ title: 'ðŸ”” Notificaciones' }} />
         
         <Stack.Screen name="RegistroVisita" component={RegistroVisita} options={{ title: 'Registrar Visita' }} />
