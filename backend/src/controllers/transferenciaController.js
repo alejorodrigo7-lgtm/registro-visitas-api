@@ -702,7 +702,7 @@ exports.resolverTransferenciaDenegada = async (req, res) => {
         await notificationService.enviarNotificacion(
           transferencia.denegadoPor,
           'Transferencia RESUELTA',
-          'El creador resolvio la transferencia DENEGADA: ' + transferencia.nombreUsuario + ' - ' + DOLAR + transferencia.valor,
+          'El creador resolvio la transferencia DENEGADA: ' + transferencia.nombreUsuario + ' - ' + String.fromCharCode(36) + transferencia.valor,
           { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RESUELTA' },
           'TRANSFERENCIA_RESUELTA'
         );
@@ -738,7 +738,7 @@ exports.aprobarResolucion = async (req, res) => {
         await notificationService.enviarNotificacion(
           transferencia.responsableId,
           'Transferencia APROBADA',
-          'Tu transferencia DENEGADA fue APROBADA: ' + transferencia.nombreUsuario + ' - ' + DOLAR + transferencia.valor,
+          'Tu transferencia DENEGADA fue APROBADA: ' + transferencia.nombreUsuario + ' - ' + String.fromCharCode(36) + transferencia.valor,
           { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_APROBADA' },
           'TRANSFERENCIA_APROBADA'
         );
@@ -805,7 +805,7 @@ exports.verificarAlertasTransferenciasDenegadas = async () => {
       if (t.responsableId) destinatariosSet.add(t.responsableId.toString());
       if (t.denegadoPor) destinatariosSet.add(t.denegadoPor.toString());
       const destinatarios = Array.from(destinatariosSet);
-      const mensaje = 'Transferencia DENEGADA pendiente de resolver: ' + t.nombreUsuario + ' - ' + DOLAR + t.valor;
+      const mensaje = 'Transferencia DENEGADA pendiente de resolver: ' + t.nombreUsuario + ' - ' + String.fromCharCode(36) + t.valor;
       for (const destId of destinatarios) {
         try {
           await notificationService.enviarNotificacion(
@@ -817,7 +817,7 @@ exports.verificarAlertasTransferenciasDenegadas = async () => {
           );
         } catch (e) { console.error('Error push ' + destId + ':', e.message); }
       }
-      const incKey = DOLAR + 'inc';
+      const incKey = String.fromCharCode(36) + 'inc';
       const updateData = {};
       updateData['resolucion.ultimaAlerta'] = ahora;
       updateData[incKey] = { 'resolucion.alertasEnviadas': 1 };
