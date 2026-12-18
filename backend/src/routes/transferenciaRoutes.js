@@ -114,29 +114,6 @@ router.get('/verificar-documento/:numero',
 );
 
 // 📋 OBTENER UNA TRANSFERENCIA POR ID - ADMIN, JEFE, COORDINADOR
-router.get('/:id', 
-  authorize('Admin', 'Jefe', 'Coordinador'), 
-  transferenciaController.getTransferencia
-);
-
-// ✅ CONFIRMAR O DENEGAR TRANSFERENCIA - ADMIN, JEFE
-router.put('/:id/confirmar', 
-  authorize('Admin', 'Jefe'), 
-  transferenciaController.confirmarTransferencia
-);
-
-// 💰 INGRESAR TRANSFERENCIA - ADMIN, JEFE
-router.put('/:id/ingresar', 
-  authorize('Admin', 'Jefe'), 
-  transferenciaController.ingresarTransferencia
-);
-
-
-// ============================================
-// NUEVAS RUTAS: RESOLUCION DE TRANSFERENCIAS DENEGADAS
-// ============================================
-
-// Listar transferencias DENEGADAS pendientes (Admin/Jefe)
 router.get('/denegadas-pendientes',
   authorize('Admin', 'Jefe'),
   transferenciaController.getDenegadasPendientes
@@ -166,4 +143,28 @@ router.patch('/:id/rechazar-resolucion',
   transferenciaController.rechazarResolucion
 );
 
+
+router.get('/:id', 
+  authorize('Admin', 'Jefe', 'Coordinador'), 
+  transferenciaController.getTransferencia
+);
+
+// ✅ CONFIRMAR O DENEGAR TRANSFERENCIA - ADMIN, JEFE
+router.put('/:id/confirmar', 
+  authorize('Admin', 'Jefe'), 
+  transferenciaController.confirmarTransferencia
+);
+
+// 💰 INGRESAR TRANSFERENCIA - ADMIN, JEFE
+router.put('/:id/ingresar', 
+  authorize('Admin', 'Jefe'), 
+  transferenciaController.ingresarTransferencia
+);
+
+
+// ============================================
+// NUEVAS RUTAS: RESOLUCION DE TRANSFERENCIAS DENEGADAS
+// ============================================
+
+// Listar transferencias DENEGADAS pendientes (Admin/Jefe)
 module.exports = router;
