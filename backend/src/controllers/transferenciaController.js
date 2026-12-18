@@ -640,4 +640,196 @@ exports.getTransferenciasByEstado = async (req, res) => {
   }
 };
 
+
+// ============================================
+// NUEVOS METODOS: RESOLUCION DE TRANSFERENCIAS DENEGADAS
+// ============================================
+
+exports.getDenegadasPendientes = async (req, res) => {
+  try {
+    const Transferencia = require('../models/Transferencia');
+    const transferencias = await Transferencia.find({
+      estado: 'DENEGADA',
+      'resolucion.estado': 'denegada',
+    }).sort({ fechaDenegacion: -1 }).lean();
+    res.json({ success: true, data: transferencias });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.getMisDenegadas = async (req, res) => {
+  try {
+    const Transferencia = require('../models/Transferencia');
+    const transferencias = await Transferencia.find({
+      responsableId: req.user._id,
+      estado: 'DENEGADA',
+      'resolucion.estado': 'denegada',
+    }).sort({ fechaDenegacion: -1 }).lean();
+    res.json({ success: true, data: transferencias });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.resolverTransferenciaDenegada = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { descripcion, numeroDocumento, valor, imagenComprobante, bancoCuenta, soporte, barrio, zonaSector } = req.body;
+    const Transferencia = require('../models/Transferencia');
+    const transferencia = await Transferencia.findById(id);
+    if (!transferencia) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
+    if (transferencia.estado !== 'DENEGADA') return res.status(400).json({ success: false, message: 'La transferencia no esta DENEGADA' });
+    if (numeroDocumento) transferencia.numeroDocumento = numeroDocumento;
+    if (valor !== undefined) transferencia.valor = valor;
+    if (imagenComprobante) transferencia.imagenComprobante = imagenComprobante;
+    if (bancoCuenta) transferencia.bancoCuenta = bancoCuenta;
+    if (soporte) transferencia.soporte = soporte;
+    if (barrio) transferencia.barrio = barrio;
+    if (zonaSector) transferencia.zonaSector = zonaSector;
+    transferencia.resolucion = {
+      ...transferencia.resolucion,
+      estado: 'denegada',
+      descripcion: descripcion || '',
+      creadoPor: req.user._id,
+      creadoPorNombre: req.user.nombre || req.user.email,
+      fechaResolucion: new Date(),
+    };
+    await transferencia.save();
+    try {
+      const notificationService = require('../services/notificationService');
+      if (transferencia.denegadoPor) {
+        await notificationService.enviarNotificacion(
+          transferencia.denegadoPor,
+          'Transferencia RESUELTA',
+          'El creador resolvio la transferencia DENEGADA: ' + transferencia.nombreUsuario + ' - ' + DOLAR + transferencia.valor,
+          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RESUELTA' },
+          'TRANSFERENCIA_RESUELTA'
+        );
+      }
+    } catch (e) { console.error('Error push admin/jefe:', e.message); }
+    res.json({ success: true, message: 'Resolucion guardada. Esperando aprobacion.', data: transferencia });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.aprobarResolucion = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { notaAprobacion } = req.body;
+    const Transferencia = require('../models/Transferencia');
+    const transferencia = await Transferencia.findById(id);
+    if (!transferencia) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
+    if (transferencia.estado !== 'DENEGADA') return res.status(400).json({ success: false, message: 'La transferencia no esta DENEGADA' });
+    transferencia.estado = 'SUBIDA';
+    transferencia.resolucion = {
+      ...transferencia.resolucion,
+      estado: 'SUBIDA',
+      aprobadoPor: req.user._id,
+      aprobadoPorNombre: req.user.nombre || req.user.email,
+      fechaAprobacion: new Date(),
+      notaAprobacion: notaAprobacion || '',
+    };
+    await transferencia.save();
+    try {
+      const notificationService = require('../services/notificationService');
+      if (transferencia.responsableId) {
+        await notificationService.enviarNotificacion(
+          transferencia.responsableId,
+          'Transferencia APROBADA',
+          'Tu transferencia DENEGADA fue APROBADA: ' + transferencia.nombreUsuario + ' - ' + DOLAR + transferencia.valor,
+          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_APROBADA' },
+          'TRANSFERENCIA_APROBADA'
+        );
+      }
+    } catch (e) { console.error('Error push creador:', e.message); }
+    res.json({ success: true, message: 'Resolucion aprobada.', data: transferencia });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.rechazarResolucion = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const { notaRechazo } = req.body;
+    const Transferencia = require('../models/Transferencia');
+    const transferencia = await Transferencia.findById(id);
+    if (!transferencia) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
+    if (transferencia.estado !== 'DENEGADA') return res.status(400).json({ success: false, message: 'La transferencia no esta DENEGADA' });
+    transferencia.resolucion = {
+      ...transferencia.resolucion,
+      estado: 'denegada',
+      rechazadoPor: req.user._id,
+      rechazadoPorNombre: req.user.nombre || req.user.email,
+      fechaRechazo: new Date(),
+      notaRechazo: notaRechazo || '',
+    };
+    await transferencia.save();
+    try {
+      const notificationService = require('../services/notificationService');
+      if (transferencia.responsableId) {
+        await notificationService.enviarNotificacion(
+          transferencia.responsableId,
+          'Transferencia RECHAZADA',
+          'Tu resolucion fue RECHAZADA. Motivo: ' + (notaRechazo || 'Sin nota'),
+          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RECHAZADA' },
+          'TRANSFERENCIA_RECHAZADA'
+        );
+      }
+    } catch (e) { console.error('Error push creador:', e.message); }
+    res.json({ success: true, message: 'Resolucion rechazada. Las alertas continuan.', data: transferencia });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+exports.verificarAlertasTransferenciasDenegadas = async () => {
+  try {
+    const ahora = new Date();
+    const Transferencia = require('../models/Transferencia');
+    const notificationService = require('../services/notificationService');
+    const transferencias = await Transferencia.find({
+      estado: 'DENEGADA',
+      'resolucion.estado': 'denegada',
+    }).lean();
+    let alertasEnviadas = 0;
+    for (const t of transferencias) {
+      const ultimaAlerta = t.resolucion && t.resolucion.ultimaAlerta ? new Date(t.resolucion.ultimaAlerta) : null;
+      if (ultimaAlerta) {
+        const msDesdeUltima = ahora.getTime() - ultimaAlerta.getTime();
+        if (msDesdeUltima < 60 * 60 * 1000) continue;
+      }
+      const destinatariosSet = new Set();
+      if (t.responsableId) destinatariosSet.add(t.responsableId.toString());
+      if (t.denegadoPor) destinatariosSet.add(t.denegadoPor.toString());
+      const destinatarios = Array.from(destinatariosSet);
+      const mensaje = 'Transferencia DENEGADA pendiente de resolver: ' + t.nombreUsuario + ' - ' + DOLAR + t.valor;
+      for (const destId of destinatarios) {
+        try {
+          await notificationService.enviarNotificacion(
+            destId,
+            'Transferencia DENEGADA',
+            mensaje,
+            { transferenciaId: t._id.toString(), tipo: 'TRANSFERENCIA_DENEGADA' },
+            'TRANSFERENCIA_DENEGADA'
+          );
+        } catch (e) { console.error('Error push ' + destId + ':', e.message); }
+      }
+      const incKey = DOLAR + 'inc';
+      const updateData = {};
+      updateData['resolucion.ultimaAlerta'] = ahora;
+      updateData[incKey] = { 'resolucion.alertasEnviadas': 1 };
+      await Transferencia.findByIdAndUpdate(t._id, updateData);
+      alertasEnviadas++;
+    }
+    console.log('Transferencias denegadas: ' + alertasEnviadas + ' alertas de ' + transferencias.length + ' pendientes');
+    return { total: transferencias.length, alertasEnviadas };
+  } catch (error) {
+    console.error('Error en verificarAlertasTransferenciasDenegadas:', error);
+    return { error: error.message };
+  }
+};
+
 console.log('✅ Controlador de transferencias cargado correctamente');

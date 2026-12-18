@@ -98,6 +98,31 @@ const transferenciaSchema = new mongoose.Schema({
   // ============================================
   // FECHAS DE CREACIÓN Y ACTUALIZACIÓN
   // ============================================
+  // ============================================
+  // RESOLUCION DE TRANSFERENCIA DENEGADA
+  // ============================================
+  resolucion: {
+    estado: {
+      type: String,
+      enum: ['denegada', 'SUBIDA'],
+      default: 'denegada',
+    },
+    descripcion: { type: String, default: '' },
+    creadoPor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    creadoPorNombre: { type: String, default: '' },
+    fechaResolucion: { type: Date },
+    aprobadoPor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    aprobadoPorNombre: { type: String, default: '' },
+    fechaAprobacion: { type: Date },
+    notaAprobacion: { type: String, default: '' },
+    rechazadoPor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+    rechazadoPorNombre: { type: String, default: '' },
+    fechaRechazo: { type: Date },
+    notaRechazo: { type: String, default: '' },
+    ultimaAlerta: { type: Date, default: null },
+    alertasEnviadas: { type: Number, default: 0 },
+  },
+
   createdAt: { 
     type: Date, 
     default: Date.now 

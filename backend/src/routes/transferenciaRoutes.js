@@ -131,4 +131,39 @@ router.put('/:id/ingresar',
   transferenciaController.ingresarTransferencia
 );
 
+
+// ============================================
+// NUEVAS RUTAS: RESOLUCION DE TRANSFERENCIAS DENEGADAS
+// ============================================
+
+// Listar transferencias DENEGADAS pendientes (Admin/Jefe)
+router.get('/denegadas-pendientes',
+  authorize('Admin', 'Jefe'),
+  transferenciaController.getDenegadasPendientes
+);
+
+// Listar transferencias DENEGADAS del creador (Creador)
+router.get('/mis-denegadas',
+  authorize('Admin', 'Jefe', 'Coordinador'),
+  transferenciaController.getMisDenegadas
+);
+
+// Resolver transferencia denegada (Creador)
+router.post('/:id/resolver',
+  authorize('Admin', 'Jefe', 'Coordinador'),
+  transferenciaController.resolverTransferenciaDenegada
+);
+
+// Aprobar resolucion (Admin/Jefe)
+router.patch('/:id/aprobar-resolucion',
+  authorize('Admin', 'Jefe'),
+  transferenciaController.aprobarResolucion
+);
+
+// Rechazar resolucion (Admin/Jefe)
+router.patch('/:id/rechazar-resolucion',
+  authorize('Admin', 'Jefe'),
+  transferenciaController.rechazarResolucion
+);
+
 module.exports = router;
