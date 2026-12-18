@@ -408,6 +408,7 @@ const server = app.listen(PORT, '0.0.0.0', () => {
   logger.info(`  /api/pedir-ausencia`);
   logger.info(`  /api/clientes`);
   logger.info(`  /api/notificaciones`);
+    logger.info(`  /api/historial`);
   logger.info(`  /api/dashboard`);
   logger.info(`  /api/desconexiones`);
   logger.info(`  /api/usuarios`);
