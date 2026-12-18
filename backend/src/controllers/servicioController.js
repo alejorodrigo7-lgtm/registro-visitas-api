@@ -1054,13 +1054,11 @@ exports.verificarAlertasSLA = async () => {
     const notificationService = require('../services/notificationService');
 
     // Servicios no ejecutados con fechaLimite definida
-    const hace30Dias = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000);
     const servicios = await Servicio.find({
-      estado: 'TOMADO',
-      activo: true,
-      fechaLimite: { $ne: null },
-      createdAt: { $gte: hace30Dias },
-    }).lean();
+        estado: 'TOMADO',
+        activo: true,
+        fechaLimite: { $ne: null },
+      }).lean();
 
     let alertasEnviadas = 0;
 
