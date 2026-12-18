@@ -52,6 +52,7 @@ import IngresoTransferencias from './src/screens/IngresoTransferencias';
 import RevisionTransferencias from './src/screens/RevisionTransferencias';
 // âœ… NUEVA: TRANSFERENCIAS DENEGADAS
 import TransferenciasDenegadas from './src/screens/TransferenciasDenegadas';
+import RevisionResoluciones from './src/screens/RevisionResoluciones';
 
 // Servicios
 import ServiciosMenu from './src/screens/ServiciosMenu';
@@ -192,6 +193,7 @@ const ThemedNavigation = () => {
         
         {/* ðŸ†• NUEVA PANTALLA: TRANSFERENCIAS DENEGADAS */}
         <Stack.Screen name="TransferenciasDenegadas" component={TransferenciasDenegadas} options={{ title: 'âŒ Transferencias Denegadas' }} />
+        <Stack.Screen name="RevisionResoluciones" component={RevisionResoluciones} options={{ title: 'Revisión Resoluciones' }} />
 
         <Stack.Screen name="ServiciosMenu" component={ServiciosMenu} options={{ title: 'Servicios' }} />
         <Stack.Screen name="TomarServicio" component={TomarServicio} options={{ title: 'Tomar Servicio' }} />

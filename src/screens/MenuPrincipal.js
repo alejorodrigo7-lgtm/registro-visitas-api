@@ -245,6 +245,7 @@ const MenuPrincipal = ({ navigation }) => {
     { id: 'RegistroVisita', label: 'Registrar Visita', icon: 'clipboard-outline', show: true, badge: pendientes.visitas },
     { id: 'GestionHorarios', label: isAdminOrJefe ? 'Gestión de Horarios' : 'Mi Horario', icon: 'calendar-outline', show: true, badge: pendientes.horarios },
     { id: 'TransferenciasMenu', label: 'Transferencias', icon: 'swap-horizontal-outline', show: true, badge: pendientes.transferencias },
+    { id: 'RevisionResoluciones', label: 'Revisión Resoluciones', icon: 'alert-circle-outline', show: isAdminOrJefe, badge: 0 },
     { id: 'ServiciosMenu', label: 'Servicios', icon: 'construct-outline', show: true, badge: pendientes.servicios },
     { id: 'Ajustes', label: 'Ajustes', icon: 'construct-outline', show: true },
     { id: 'Historial', label: 'Historial', icon: 'time-outline', show: true },

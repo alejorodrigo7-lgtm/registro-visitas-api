@@ -30,6 +30,9 @@ const TransferenciasDenegadas = ({ navigation }) => {
     const [transferenciaSeleccionada, setTransferenciaSeleccionada] = useState(null);
     const [modalFotoVisible, setModalFotoVisible] = useState(false);
     const [fotoAmpliada, setFotoAmpliada] = useState(null);
+    const [modalResolverVisible, setModalResolverVisible] = useState(false);
+    const [resolucionDescripcion, setResolucionDescripcion] = useState('');
+    const [camposEditables, setCamposEditables] = useState({ numeroDocumento: '', valor: 0, bancoCuenta: '', soporte: '', barrio: '', zonaSector: '' });
 
     // Validar imagen (soporta Cloudinary y Base64)
     const validarImagen = (item) => {
@@ -170,6 +173,38 @@ const TransferenciasDenegadas = ({ navigation }) => {
         setModalVisible(true);
     };
 
+    const abrirModalResolver = (item) => {
+        setTransferenciaSeleccionada(item);
+        setResolucionDescripcion('');
+        setCamposEditables({
+            numeroDocumento: item.numeroDocumento || '',
+            valor: item.valor || 0,
+            bancoCuenta: item.bancoCuenta || '',
+            soporte: item.soporte || '',
+            barrio: item.barrio || '',
+            zonaSector: item.zonaSector || '',
+        });
+        setModalResolverVisible(true);
+    };
+
+    const resolverTransferencia = async () => {
+        if (!resolucionDescripcion.trim()) {
+            Alert.alert('Descripcion requerida', 'Debes describir como resolviste la transferencia');
+            return;
+        }
+        try {
+            await api.post(`/transferencias/${transferenciaSeleccionada._id}/resolver`, {
+                descripcion: resolucionDescripcion.trim(),
+                ...camposEditables,
+            });
+            Alert.alert('Resolucion guardada', 'Esperando aprobacion del admin/jefe');
+            setModalResolverVisible(false);
+            cargarTransferenciasDenegadas();
+        } catch (e) {
+            Alert.alert('Error', e.response?.data?.message || 'No se pudo resolver');
+        }
+    };
+
     const renderImagen = (item) => {
         if (!item || !item.tieneImagen || !item.imagenComprobante) return null;
         return (
@@ -299,6 +334,25 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                 </Text>
                             </View>
 
+                            {/* Mensaje de resolución del creador */}
+                            {item.resolucion && item.resolucion.descripcion ? (
+                                <View style={styles.resolucionContainer}>
+                                    <Text style={styles.resolucionLabel}>Resolución del creador:</Text>
+                                    <Text style={styles.resolucionText} numberOfLines={3}>
+                                        {item.resolucion.descripcion}
+                                    </Text>
+                                </View>
+                            ) : null}
+
+                            {/* Botón Modificar y resolver */}
+                            <TouchableOpacity
+                                style={styles.botonResolver}
+                                onPress={() => abrirModalResolver(item)}
+                                activeOpacity={0.7}
+                            >
+                                <Text style={styles.botonResolverText}>Modificar y resolver</Text>
+                            </TouchableOpacity>
+
                             {renderImagen(item)}
 
                             <View style={styles.footerCard}>
@@ -401,6 +455,95 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                     onPress={() => setModalVisible(false)}
                                 >
                                     <Text style={styles.modalCerrarBtnText}>Cerrar</Text>
+                                </TouchableOpacity>
+                            </View>
+                        )}
+                    </ScrollView>
+                </View>
+            </Modal>
+
+            {/* MODAL DE RESOLUCION */}
+            <Modal
+                animationType="slide"
+                transparent={true}
+                visible={modalResolverVisible}
+                onRequestClose={() => setModalResolverVisible(false)}
+            >
+                <View style={styles.modalOverlay}>
+                    <ScrollView style={styles.modalContent}>
+                        <View style={styles.modalHeader}>
+                            <Text style={styles.modalTitle}>Modificar y resolver</Text>
+                            <TouchableOpacity onPress={() => setModalResolverVisible(false)}>
+                                <Text style={styles.modalCloseText}>X</Text>
+                            </TouchableOpacity>
+                        </View>
+
+                        {transferenciaSeleccionada && (
+                            <View>
+                                <Text style={styles.modalLabel}>Documento:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={camposEditables.numeroDocumento}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, numeroDocumento: t })}
+                                    placeholder="Numero de documento"
+                                />
+
+                                <Text style={styles.modalLabel}>Valor:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={String(camposEditables.valor)}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, valor: Number(t) || 0 })}
+                                    keyboardType="numeric"
+                                    placeholder="Valor"
+                                />
+
+                                <Text style={styles.modalLabel}>Banco / Cuenta:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={camposEditables.bancoCuenta}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, bancoCuenta: t })}
+                                    placeholder="Banco / cuenta"
+                                />
+
+                                <Text style={styles.modalLabel}>Soporte:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={camposEditables.soporte}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, soporte: t })}
+                                    placeholder="Soporte"
+                                />
+
+                                <Text style={styles.modalLabel}>Barrio:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={camposEditables.barrio}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, barrio: t })}
+                                    placeholder="Barrio"
+                                />
+
+                                <Text style={styles.modalLabel}>Zona / Sector:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={camposEditables.zonaSector}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, zonaSector: t })}
+                                    placeholder="Zona / sector"
+                                />
+
+                                <Text style={styles.modalLabel}>Descripcion de la resolucion (obligatoria):</Text>
+                                <TextInput
+                                    style={[styles.input, { height: 80 }]}
+                                    value={resolucionDescripcion}
+                                    onChangeText={setResolucionDescripcion}
+                                    placeholder="Describe como resolviste la transferencia..."
+                                    multiline
+                                />
+
+                                <TouchableOpacity
+                                    style={styles.botonGuardar}
+                                    onPress={resolverTransferencia}
+                                    activeOpacity={0.7}
+                                >
+                                    <Text style={styles.botonGuardarText}>Guardar resolucion</Text>
                                 </TouchableOpacity>
                             </View>
                         )}
@@ -591,7 +734,26 @@ const styles = StyleSheet.create({
         color: '#636E72',
         marginTop: 2,
     },
-    notaContainer: {
+    resolucionContainer: {
+        backgroundColor: '#E8F5E9',
+        borderRadius: 8,
+        padding: 10,
+        marginBottom: 4,
+        borderLeftWidth: 4,
+        borderLeftColor: '#00B894',
+    },
+    resolucionLabel: {
+        fontSize: 12,
+        fontWeight: 'bold',
+        color: '#00B894',
+        marginBottom: 4,
+    },
+    resolucionText: {
+        fontSize: 13,
+        color: '#2D3436',
+        lineHeight: 18,
+    },
+        notaContainer: {
         backgroundColor: '#FFF5F5',
         borderRadius: 8,
         padding: 10,
@@ -672,6 +834,38 @@ const styles = StyleSheet.create({
     },
     footerSpacer: {
         height: 20,
+    },
+    botonResolver: {
+        backgroundColor: '#6C5CE7',
+        borderRadius: 8,
+        padding: 10,
+        marginTop: 8,
+        alignItems: 'center',
+    },
+    botonResolverText: {
+        color: '#FFFFFF',
+        fontSize: 14,
+        fontWeight: 'bold',
+    },
+    input: {
+        borderWidth: 1,
+        borderColor: '#DDD',
+        borderRadius: 8,
+        padding: 10,
+        marginTop: 6,
+        fontSize: 14,
+    },
+    botonGuardar: {
+        backgroundColor: '#00B894',
+        borderRadius: 8,
+        padding: 14,
+        marginTop: 16,
+        alignItems: 'center',
+    },
+    botonGuardarText: {
+        color: '#FFFFFF',
+        fontSize: 16,
+        fontWeight: 'bold',
     },
     modalOverlay: {
         flex: 1,

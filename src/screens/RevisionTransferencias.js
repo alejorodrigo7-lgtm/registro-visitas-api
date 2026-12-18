@@ -315,6 +315,16 @@ const RevisionTransferencias = ({ navigation }) => {
           <Text style={styles.transferenciaInfo}>👤 {item.responsable}</Text>
         </View>
 
+          {/* Mensaje de resolución del creador */}
+          {item.resolucion && item.resolucion.descripcion ? (
+            <View style={styles.resolucionContainer}>
+              <Text style={styles.resolucionLabel}>Resolución del creador:</Text>
+              <Text style={styles.resolucionText} numberOfLines={3}>
+                {item.resolucion.descripcion}
+              </Text>
+            </View>
+          ) : null}
+
         {tieneImagen(item) && (
           <View style={styles.imagenIndicator}>
             <Text style={styles.imagenIndicatorText}>📷 Tiene comprobante</Text>
@@ -873,7 +883,26 @@ const styles = StyleSheet.create({
     flex: 1,
     padding: 15,
   },
-  transferenciaCard: {
+  resolucionContainer: {
+    backgroundColor: '#E8F5E9',
+    borderRadius: 8,
+    padding: 10,
+    marginTop: 8,
+    borderLeftWidth: 4,
+    borderLeftColor: '#00B894',
+  },
+  resolucionLabel: {
+    fontSize: 12,
+    fontWeight: 'bold',
+    color: '#00B894',
+    marginBottom: 4,
+  },
+  resolucionText: {
+    fontSize: 13,
+    color: '#2D3436',
+    lineHeight: 18,
+  },
+    transferenciaCard: {
     backgroundColor: '#FFFFFF',
     borderRadius: 12,
     padding: 15,
