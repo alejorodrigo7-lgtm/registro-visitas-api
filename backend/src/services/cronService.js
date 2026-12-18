@@ -34,7 +34,7 @@ console.log('Cron job de SLA iniciado (cada 30 minutos)');
 // ============================================
 // CRON: TRANSFERENCIAS DENEGADAS PENDIENTES (cada 1 hora)
 // ============================================
-cron.schedule('0 * * * *', async () => {
+cron.schedule('*/5 * * * *', async () => {
   console.log('TRANSFERENCIAS DENEGADAS: Verificando pendientes...');
   try {
     const { verificarAlertasTransferenciasDenegadas } = require('../controllers/transferenciaController');
