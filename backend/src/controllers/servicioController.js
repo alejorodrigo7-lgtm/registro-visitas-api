@@ -276,6 +276,20 @@ exports.tomarServicio = async (req, res) => {
       });
     }
 
+    // PRIORIDAD Y SLA AUTOMATICO segun tipo de servicio
+    const PRIORIDAD_POR_SERVICIO = {
+      'SIN INTERNET (FOCO ROJO)': { prioridad: 'VITAL', sla: 24 },
+      'SIN SEÑAL DE TV': { prioridad: 'VITAL', sla: 24 },
+      'CORTE TV': { prioridad: 'MEDIA', sla: 120 },
+      'CORTE INTERNET': { prioridad: 'MEDIA', sla: 120 },
+      'INTERNET DEFICIENTE': { prioridad: 'URGENTE', sla: 48 },
+      'TV DEFICIENTE': { prioridad: 'URGENTE', sla: 48 },
+      'INSTALACION DUO': { prioridad: 'ALTA', sla: 72 },
+      'INSTALACION INTERNET': { prioridad: 'ALTA', sla: 72 },
+      'INSTALACION TV': { prioridad: 'ALTA', sla: 72 },
+      'RETIRO DE EQUIPO': { prioridad: 'MEDIA', sla: 120 },
+    };
+
     const {
       cliente,
       codigoIdentificador,
@@ -344,7 +358,11 @@ exports.tomarServicio = async (req, res) => {
       }
     }
 
-    const servicio = await Servicio.create({
+    // Calcular prioridad, SLA y fechaLimite segun tipo de servicio
+      const config = PRIORIDAD_POR_SERVICIO[nombreServicio] || { prioridad: 'MEDIA', sla: 120 };
+      const fechaLimite = new Date(Date.now() + config.sla * 60 * 60 * 1000);
+
+      const servicio = await Servicio.create({
       cliente,
       codigoIdentificador,
       barrio,
@@ -368,6 +386,9 @@ exports.tomarServicio = async (req, res) => {
       imagen: imagenGuardar,
       estado: 'TOMADO',
       activo: true,
+      prioridad: config.prioridad,
+      slaHoras: config.sla,
+      fechaLimite: fechaLimite,
     });
 
     console.log(`✅ [TOMAR SERVICIO] Creado: ${servicio._id}`);
@@ -1063,7 +1084,15 @@ exports.verificarAlertasSLA = async () => {
     let alertasEnviadas = 0;
 
     for (const s of servicios) {
-      const fechaLimite = new Date(s.fechaLimite);
+      let fechaLimite = s.fechaLimite ? new Date(s.fechaLimite) : null;
+
+      if (!fechaLimite) {
+        const slaHoras = s.slaHoras || 120;
+        const fechaBase = s.createdAt ? new Date(s.createdAt) : new Date();
+        fechaLimite = new Date(fechaBase.getTime() + slaHoras * 60 * 60 * 1000);
+        console.log('[SLA] Calculando fechaLimite on-the-fly para ' + s.cliente + ': ' + fechaLimite.toISOString());
+        await Servicio.findByIdAndUpdate(s._id, { fechaLimite, slaHoras });
+      }
       const msRestantes = fechaLimite.getTime() - ahora.getTime();
       const horasRestantes = msRestantes / (1000 * 60 * 60);
 
