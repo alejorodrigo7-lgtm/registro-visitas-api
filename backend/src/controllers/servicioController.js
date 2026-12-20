@@ -1145,7 +1145,7 @@ exports.verificarAlertasSLA = async () => {
             destId,
             'Alerta SLA - ' + s.prioridad,
             mensaje,
-            { servicioId: s._id.toString(), prioridad: s.prioridad, tipoAlerta, horasRestantes: Math.round(horasRestantes) },
+            { servicioId: s._id.toString(), prioridad: s.prioridad, tipoAlerta, horasRestantes: Math.round(horasRestantes), url: '/RevisionServicios' },
             'SERVICIO'
           );
           enviosOK++;

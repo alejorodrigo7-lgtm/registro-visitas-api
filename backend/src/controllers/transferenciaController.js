@@ -703,7 +703,7 @@ exports.resolverTransferenciaDenegada = async (req, res) => {
           transferencia.denegadoPor,
           'Transferencia RESUELTA',
           'El creador resolvio la transferencia DENEGADA: ' + transferencia.nombreUsuario + ' - ' + String.fromCharCode(36) + transferencia.valor,
-          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RESUELTA' },
+          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RESUELTA', url: '/RevisionResoluciones' },
           'TRANSFERENCIA_RESUELTA'
         );
       }
@@ -759,7 +759,7 @@ exports.aprobarResolucion = async (req, res) => {
           transferencia.responsableId,
           'Transferencia APROBADA',
           'Tu transferencia DENEGADA fue APROBADA: ' + transferencia.nombreUsuario + ' - ' + String.fromCharCode(36) + transferencia.valor,
-          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_APROBADA' },
+          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_APROBADA', url: '/TransferenciasDenegadas' },
           'TRANSFERENCIA_APROBADA'
         );
       }
@@ -794,7 +794,7 @@ exports.rechazarResolucion = async (req, res) => {
           transferencia.responsableId,
           'Transferencia RECHAZADA',
           'Tu resolucion fue RECHAZADA. Motivo: ' + (notaRechazo || 'Sin nota'),
-          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RECHAZADA' },
+          { transferenciaId: transferencia._id.toString(), tipo: 'TRANSFERENCIA_RECHAZADA', url: '/TransferenciasDenegadas' },
           'TRANSFERENCIA_RECHAZADA'
         );
       }
@@ -832,7 +832,7 @@ exports.verificarAlertasTransferenciasDenegadas = async () => {
             destId,
             'Transferencia DENEGADA',
             mensaje,
-            { transferenciaId: t._id.toString(), tipo: 'TRANSFERENCIA_DENEGADA' },
+            { transferenciaId: t._id.toString(), tipo: 'TRANSFERENCIA_DENEGADA', url: '/TransferenciasDenegadas' },
             'TRANSFERENCIA_DENEGADA'
           );
         } catch (e) { console.error('Error push ' + destId + ':', e.message); }

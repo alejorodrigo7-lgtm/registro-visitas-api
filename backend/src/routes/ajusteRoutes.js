@@ -108,7 +108,7 @@ router.post('/', protect, async (req, res) => {
         req.user._id,
         '✅ Ajuste subido',
         `Tu ajuste para ${cliente.nombre} por $${valor.toLocaleString('es-CO')} fue subido. Asignado a: ${adminAsignado.nombre}. Esperando revisión.`,
-        { ajusteId: ajuste._id.toString(), estado: 'SUBIDO' },
+        { ajusteId: ajuste._id.toString(), estado: 'SUBIDO', url: '/Ajustes' },
         'AJUSTE'
       );
     } catch (e) { console.warn('Error notificando creador:', e.message); }
@@ -118,7 +118,7 @@ router.post('/', protect, async (req, res) => {
         adminAsignado._id,
         '📥 Nuevo ajuste pendiente',
         `${req.user.nombre || 'Un usuario'} subió un ajuste para ${cliente.nombre} por $${valor.toLocaleString('es-CO')}. Motivo: ${motivoAjuste.trim()}`,
-        { ajusteId: ajuste._id.toString(), estado: 'SUBIDO' },
+        { ajusteId: ajuste._id.toString(), estado: 'SUBIDO', url: '/Ajustes' },
         'AJUSTE'
       );
     } catch (e) { console.warn('Error notificando admin:', e.message); }
@@ -194,7 +194,7 @@ router.patch('/:id/aprobar', protect, authorize('Admin', 'Jefe'), async (req, re
         ajuste.creadoPor.userId,
         '✅ Ajuste aprobado',
         `Tu ajuste para ${ajuste.cliente.nombre} por $${ajuste.valorAjuste.toLocaleString('es-CO')} fue APROBADO por ${req.user.nombre}. Nota: ${nota.trim()}`,
-        { ajusteId: ajuste._id.toString(), estado: 'APROBADO' },
+        { ajusteId: ajuste._id.toString(), estado: 'APROBADO', url: '/Ajustes' },
         'AJUSTE'
       );
     } catch (e) { console.warn('Error notificando aprobación:', e.message); }
@@ -236,7 +236,7 @@ router.patch('/:id/denegar', protect, authorize('Admin', 'Jefe'), async (req, re
         ajuste.creadoPor.userId,
         '❌ Ajuste denegado',
         `Tu ajuste para ${ajuste.cliente.nombre} por $${ajuste.valorAjuste.toLocaleString('es-CO')} fue DENEGADO por ${req.user.nombre}. Nota: ${nota.trim()}`,
-        { ajusteId: ajuste._id.toString(), estado: 'DENEGADO' },
+        { ajusteId: ajuste._id.toString(), estado: 'DENEGADO', url: '/Ajustes' },
         'AJUSTE'
       );
     } catch (e) { console.warn('Error notificando denegación:', e.message); }
