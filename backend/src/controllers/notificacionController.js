@@ -116,10 +116,7 @@ exports.getNotificaciones = async (req, res) => {
 exports.marcarComoLeida = async (req, res) => {
   try {
     const { id } = req.params;
-    const notificacion = await Notificacion.findOne({
-      _id: id,
-      usuario: req.user._id
-    });
+    const notificacion = await Notificacion.findById(id);
 
     if (!notificacion) {
       return res.status(404).json({
@@ -151,7 +148,7 @@ exports.marcarComoLeida = async (req, res) => {
 exports.marcarTodasComoLeidas = async (req, res) => {
   try {
     await Notificacion.updateMany(
-      { usuario: req.user._id, leida: false },
+      { leida: false },
       { leida: true }
     );
 

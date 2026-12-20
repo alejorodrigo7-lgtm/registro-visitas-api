@@ -228,7 +228,6 @@ router.get('/', protect, (req, res) => {
 router.get('/no-leidas', protect, async (req, res) => {
   try {
     const notificaciones = await Notificacion.find({
-      usuario: req.user._id,
       leida: false
     }).sort({ createdAt: -1 });
 
@@ -249,8 +248,7 @@ router.put('/:id/leer', protect, async (req, res) => {
   try {
     const notificacion = await Notificacion.findOne({
       _id: req.params.id,
-      usuario: req.user._id,
-    });
+      });
 
     if (!notificacion) {
       return res.status(404).json({ message: 'Notificación no encontrada' });
@@ -275,7 +273,7 @@ router.put('/:id/leer', protect, async (req, res) => {
 router.put('/leer-todas', protect, async (req, res) => {
   try {
     await Notificacion.updateMany(
-      { usuario: req.user._id, leida: false },
+      { leida: false },
       { leida: true }
     );
 
@@ -295,8 +293,7 @@ router.delete('/:id', protect, async (req, res) => {
   try {
     const notificacion = await Notificacion.findOne({
       _id: req.params.id,
-      usuario: req.user._id,
-    });
+      });
 
     if (!notificacion) {
       return res.status(404).json({ message: 'Notificación no encontrada' });
@@ -319,7 +316,6 @@ router.delete('/:id', protect, async (req, res) => {
 router.get('/no-leidas/count', protect, async (req, res) => {
   try {
     const count = await Notificacion.countDocuments({
-      usuario: req.user._id,
       leida: false,
     });
 
@@ -337,7 +333,7 @@ router.get('/no-leidas/count', protect, async (req, res) => {
 // ============================================
 router.delete('/eliminar-todas', protect, async (req, res) => {
   try {
-    await Notificacion.deleteMany({ usuario: req.user._id });
+    await Notificacion.deleteMany({});
 
     res.json({
       success: true,
