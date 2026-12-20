@@ -153,7 +153,7 @@ const ThemedNavigation = () => {
   return (
     <NavigationContainer
       linking={{
-        prefixes: ['ra2p://'],
+        prefixes: ['com.ra2p.app://', 'ra2p://'],
         config: {
           screens: {
             TransferenciasDenegadas: 'TransferenciasDenegadas',
