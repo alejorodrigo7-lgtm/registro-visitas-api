@@ -1,5 +1,7 @@
 import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
+import * as Notifications from 'expo-notifications';
+import { Linking } from 'react-native';
 import { NavigationContainer } from '@react-navigation/native';
 import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
@@ -150,6 +152,45 @@ const ThemedNavigation = () => {
 
   return (
     <NavigationContainer
+      linking={{
+        prefixes: ['ra2p://'],
+        config: {
+          screens: {
+            TransferenciasDenegadas: 'TransferenciasDenegadas',
+            RevisionResoluciones: 'RevisionResoluciones',
+            RevisionServicios: 'RevisionServicios',
+            Ajustes: 'Ajustes',
+            Notificaciones: 'Notificaciones',
+            Dashboard: 'Dashboard',
+            CajasMenu: 'CajasMenu',
+            ServiciosMenu: 'ServiciosMenu',
+            TransferenciasMenu: 'TransferenciasMenu',
+            Visitas: 'Visitas',
+          },
+        },
+        async getInitialURL() {
+          const url = await Linking.getInitialURL();
+          if (url != null) return url;
+          const response = await Notifications.getLastNotificationResponseAsync();
+          const notificationUrl = response?.notification.request.content.data?.url;
+          if (typeof notificationUrl === 'string') return notificationUrl;
+        },
+        subscribe(listener) {
+          const onReceiveURL = ({ url }) => listener(url);
+          const eventListenerSubscription = Linking.addEventListener('url', onReceiveURL);
+          const subscription = Notifications.addNotificationResponseReceivedListener(response => {
+            const url = response.notification.request.content.data?.url;
+            if (typeof url === 'string') {
+              listener(url);
+            }
+            Notifications.clearLastNotificationResponse();
+          });
+          return () => {
+            eventListenerSubscription.remove();
+            subscription.remove();
+          };
+        },
+      }}
       theme={{
         colors: {
           primary: colors.primary,
