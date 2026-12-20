@@ -722,6 +722,26 @@ exports.aprobarResolucion = async (req, res) => {
     const transferencia = await Transferencia.findById(id);
     if (!transferencia) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
     if (transferencia.estado !== 'DENEGADA') return res.status(400).json({ success: false, message: 'La transferencia no esta DENEGADA' });
+
+    // Verificar si el numeroDocumento ya existe en otra transferencia activa
+    const duplicado = await Transferencia.findOne({
+      _id: { $ne: transferencia._id },
+      numeroDocumento: transferencia.numeroDocumento,
+      estado: { $in: ['SUBIDA', 'CONFIRMADA', 'INGRESADA', 'EN_REVISION'] },
+    });
+    if (duplicado) {
+      return res.status(400).json({
+        success: false,
+        message: 'El numero de documento ' + transferencia.numeroDocumento + ' ya existe en la transferencia SUBIDA (' + duplicado.nombreUsuario + '). La transferencia DENEGADA debe ser eliminada. La transferencia SUBIDA se mantiene.',
+        duplicado: {
+          _id: duplicado._id,
+          nombreUsuario: duplicado.nombreUsuario,
+          numeroDocumento: duplicado.numeroDocumento,
+          estado: duplicado.estado,
+        },
+      });
+    }
+
     transferencia.estado = 'SUBIDA';
     transferencia.resolucion = {
       ...transferencia.resolucion,
