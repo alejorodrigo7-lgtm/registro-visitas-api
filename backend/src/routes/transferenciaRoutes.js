@@ -167,4 +167,13 @@ router.put('/:id/ingresar',
 // ============================================
 
 // Listar transferencias DENEGADAS pendientes (Admin/Jefe)
+
+// ============================================
+// ELIMINAR TRANSFERENCIA (Admin/Jefe)
+// ============================================
+router.delete('/:id',
+  authorize('Admin', 'Jefe'),
+  transferenciaController.eliminarTransferencia
+);
+
 module.exports = router;
