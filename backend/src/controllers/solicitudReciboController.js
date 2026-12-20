@@ -135,7 +135,7 @@ const crearSolicitud = async (req, res) => {
             solicitadoPor: usuario.nombre,
             estado: 'SOLICITADO',
             tipo: 'NUEVA_SOLICITUD_RECIBO',
-            screen: 'SubirRecibo',
+            screen: 'SubirRecibo', url: '/SolicitarReciboMenu',
           },
         });
       }
@@ -291,7 +291,7 @@ const aprobarSolicitud = async (req, res) => {
               clienteCodigo: solicitud.cliente.codigo,
               estado: 'APROBADO',
               tipo: 'RECIBO_APROBADO_TODOS',
-              screen: 'DescargarRecibo',
+              screen: 'DescargarRecibo', url: '/DescargarRecibo',
             },
           });
         } catch (notifErr) {
@@ -447,7 +447,7 @@ const denegarSolicitud = async (req, res) => {
               clienteNombre: solicitud.cliente.nombre,
               estado: 'DENEGADO',
               motivoDenegacion: solicitud.motivoDenegacion || '',
-              tipo: 'RECIBO_DENEGADO',
+              tipo: 'RECIBO_DENEGADO', url: '/SolicitarReciboMenu',
               screen: 'SolicitudesDenegadas',
             },
           });

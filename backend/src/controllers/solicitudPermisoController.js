@@ -124,6 +124,8 @@ exports.crearSolicitud = async (req, res) => {
         data: {
           solicitudId: solicitud._id.toString(),
           tipo: 'solicitud_permiso',
+          url: '/PedirAusenciaScreen',
+          url: '/PedirAusenciaScreen',
         },
       });
       console.log('✅ 18. Push enviado al jefe');

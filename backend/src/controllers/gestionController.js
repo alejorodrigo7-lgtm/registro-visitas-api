@@ -55,7 +55,7 @@ const crearNotificacion = async (usuarioId, titulo, mensaje, tipo, datos = {}) =
       await enviarNotificacionPush(usuarioId, {
         title: titulo,
         body: mensaje,
-        data: { ...datos, tipo },
+        data: { ...datos, tipo, url: '/RevisionGestion' },
       });
     } catch (pushError) {
       console.error('⚠️ [GESTIÓN] Error push:', pushError.message);

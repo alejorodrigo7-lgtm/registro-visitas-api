@@ -141,7 +141,7 @@ exports.crearHorario = async (req, res) => {
       await pushService.enviarNotificacionPush(asignadoA, {
         title: '📋 Nuevo Horario',
         body: `Horario asignado del ${fechaInicioDate.toLocaleDateString('es-ES')} al ${fechaFinDate.toLocaleDateString('es-ES')}`,
-        data: { horarioId: horario._id.toString() },
+        data: { horarioId: horario._id.toString(), url: '/GestionHorarios' },
       });
       console.log('✅ 19. Push enviado al asignado');
     } catch (pushError) {
@@ -164,7 +164,7 @@ exports.crearHorario = async (req, res) => {
       await pushService.enviarNotificacionPush(req.user._id, {
         title: '✅ Horario Creado',
         body: `Has creado un horario para ${usuarioAsignado.nombre}`,
-        data: { horarioId: horario._id.toString() },
+        data: { horarioId: horario._id.toString(), url: '/GestionHorarios' },
       });
       console.log('✅ 22. Push enviado al creador');
     } catch (pushError) {
@@ -375,7 +375,7 @@ exports.updateHorario = async (req, res) => {
         await pushService.enviarNotificacionPush(horario.asignadoA, {
           title: '📋 Horario Actualizado',
           body: 'Tu horario de trabajo ha sido actualizado.',
-          data: { horarioId: horario._id.toString() },
+          data: { horarioId: horario._id.toString(), url: '/GestionHorarios' },
         });
       } catch (pushError) {
         console.error('Error al enviar push:', pushError);
@@ -511,7 +511,7 @@ const verificarAlertasHorario = async () => {
           await pushService.enviarNotificacionPush(horario.asignadoA._id, {
             title: '⏰ Alerta de Visita',
             body: mensajeTecnico,
-            data: { horarioId: horario._id.toString(), tipo: 'alerta_tecnico' },
+            data: { horarioId: horario._id.toString(), tipo: 'alerta_tecnico', url: '/GestionHorarios' },
           });
         } catch (pushError) {
           console.error('Error al enviar push al técnico:', pushError);
@@ -530,7 +530,7 @@ const verificarAlertasHorario = async () => {
           await pushService.enviarNotificacionPush(horario.creadoPor, {
             title: '⏰ Alerta de Visita',
             body: mensajeJefe,
-            data: { horarioId: horario._id.toString(), tipo: 'alerta_jefe' },
+            data: { horarioId: horario._id.toString(), tipo: 'alerta_jefe', url: '/GestionHorarios' },
           });
         } catch (pushError) {
           console.error('Error al enviar push al jefe:', pushError);

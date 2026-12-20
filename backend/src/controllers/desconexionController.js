@@ -169,7 +169,8 @@ exports.crear = async (req, res) => {
             tipo: 'nueva_solicitud',
             solicitudId: solicitud._id.toString(),
             tipoSolicitud: tipo,
-            cliente: cliente
+            cliente: cliente,
+            url: '/DesconexionesMenu'
           }
         });
         console.log(`✅ Push enviado a ${usuario.email}`);
@@ -188,7 +189,8 @@ exports.crear = async (req, res) => {
             tipo: 'solicitud_registrada',
             solicitudId: solicitud._id.toString(),
             tipoSolicitud: tipo,
-            cliente: cliente
+            cliente: cliente,
+            url: '/DesconexionesMenu'
           }
         });
         console.log(`✅ Push enviado al creador ${req.user.email}`);
@@ -302,8 +304,9 @@ exports.realizar = async (req, res) => {
         body: mensajePush,
         data: {
           tipo: 'solicitud_ejecutada',
-          solicitudId: solicitud._id.toString(),
-          tipoSolicitud: solicitud.tipo,
+            solicitudId: solicitud._id.toString(),
+            tipoSolicitud: solicitud.tipo,
+            url: '/DesconexionesMenu',
           cliente: solicitud.cliente,
           ejecutadoPor: req.user.nombre
         }
@@ -329,6 +332,7 @@ exports.realizar = async (req, res) => {
             tipo: 'solicitud_ejecutada',
             solicitudId: solicitud._id.toString(),
             tipoSolicitud: solicitud.tipo,
+            url: '/DesconexionesMenu',
             cliente: solicitud.cliente,
             ejecutadoPor: req.user.nombre
           }
@@ -473,8 +477,9 @@ exports.anular = async (req, res) => {
         body: mensajePush,
         data: {
           tipo: 'solicitud_rechazada',
-          solicitudId: solicitud._id.toString(),
-          tipoSolicitud: solicitud.tipo,
+            solicitudId: solicitud._id.toString(),
+            tipoSolicitud: solicitud.tipo,
+            url: '/DesconexionesMenu',
           cliente: solicitud.cliente,
           rechazadoPor: req.user.nombre
         }
@@ -500,6 +505,7 @@ exports.anular = async (req, res) => {
             tipo: 'solicitud_rechazada',
             solicitudId: solicitud._id.toString(),
             tipoSolicitud: solicitud.tipo,
+            url: '/DesconexionesMenu',
             cliente: solicitud.cliente,
             rechazadoPor: req.user.nombre
           }
