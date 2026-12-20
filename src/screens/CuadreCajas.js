@@ -543,22 +543,22 @@ const CuadreCajas = ({ navigation }) => {
             <View style={styles.saldoContainer}>
               <View style={styles.saldoItem}>
                 <Text style={styles.saldoLabel}>Saldo Inicial</Text>
-                <Text style={styles.saldoValor}>${saldoInicial.toFixed(2)}</Text>
+                <Text style={styles.saldoValor}>${(saldoInicial ?? 0).toFixed(2)}</Text>
               </View>
               <View style={styles.saldoItem}>
                 <Text style={styles.saldoLabel}>Saldo Disponible</Text>
                 <Text style={[styles.saldoValor, styles.saldoDisponible]}>
-                  ${saldoDisponible.toFixed(2)}
+                  ${(saldoDisponible ?? 0).toFixed(2)}
                 </Text>
               </View>
             </View>
 
             <View style={styles.resumenMovimientos}>
               <Text style={styles.resumenMovimientosText}>
-                📥 Ingresos: <Text style={styles.montoVerde}>+${totalIngresos.toFixed(2)}</Text>
+                📥 Ingresos: <Text style={styles.montoVerde}>+${(totalIngresos ?? 0).toFixed(2)}</Text>
               </Text>
               <Text style={styles.resumenMovimientosText}>
-                📤 Egresos: <Text style={styles.montoRojo}>-${totalPagos.toFixed(2)}</Text>
+                📤 Egresos: <Text style={styles.montoRojo}>-${(totalPagos ?? 0).toFixed(2)}</Text>
               </Text>
             </View>
 
@@ -598,12 +598,12 @@ const CuadreCajas = ({ navigation }) => {
               <Text style={styles.ultimosMovimientosTitle}>Últimos movimientos</Text>
               {cuadre.ingresos?.slice(-2).map((item, index) => (
                 <Text key={`i-${index}`} style={styles.movimientoText}>
-                  📥 +${item.monto.toFixed(2)} - {item.tipo} {item.concepto ? `(${item.concepto})` : ''}
+                  📥 +${(item.monto ?? 0).toFixed(2)} - {item.tipo} {item.concepto ? `(${item.concepto})` : ''}
                 </Text>
               ))}
               {cuadre.pagos?.slice(-2).map((item, index) => (
                 <Text key={`p-${index}`} style={styles.movimientoText}>
-                  📤 -${item.monto.toFixed(2)} - {item.descripcion || 'Sin descripción'}
+                  📤 -${(item.monto ?? 0).toFixed(2)} - {item.descripcion || 'Sin descripción'}
                   {item.imagen ? ' 📸' : ''}
                 </Text>
               ))}
