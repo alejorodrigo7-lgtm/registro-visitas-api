@@ -852,4 +852,38 @@ exports.verificarAlertasTransferenciasDenegadas = async () => {
   }
 };
 
+
+// DELETE /api/transferencias/:id (Admin/Jefe)
+exports.eliminarTransferencia = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const Transferencia = require('../models/Transferencia');
+
+    const transferencia = await Transferencia.findById(id);
+    if (!transferencia) {
+      return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
+    }
+
+    if (transferencia.estado === 'INGRESADA') {
+      return res.status(400).json({
+        success: false,
+        message: 'No se puede eliminar una transferencia ya INGRESADA',
+      });
+    }
+
+    await Transferencia.findByIdAndDelete(id);
+
+    console.log('Transferencia eliminada:', id, '-', transferencia.nombreUsuario, '-', transferencia.numeroDocumento);
+
+    res.json({
+      success: true,
+      message: 'Transferencia eliminada definitivamente',
+      data: { _id: id, nombreUsuario: transferencia.nombreUsuario, numeroDocumento: transferencia.numeroDocumento },
+    });
+  } catch (error) {
+    console.error('Error eliminarTransferencia:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 console.log('✅ Controlador de transferencias cargado correctamente');
