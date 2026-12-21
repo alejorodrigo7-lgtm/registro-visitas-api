@@ -92,7 +92,7 @@ const TransferenciasDenegadas = ({ navigation }) => {
                     tieneImagen: imagenValida !== null,
                     notaDenegacion: item.notaDenegacion || 'Sin nota',
                     denegadoPor: item.denegadoPor || 'N/A',
-                    denegadoPorNombre: item.denegadoPorNombre || (item.denegadoPor && typeof item.denegadoPor === 'object' && item.denegadoPor.nombre ? item.denegadoPor.nombre : (typeof item.denegadoPor === 'string' ? item.denegadoPor : 'N/A')),
+                    denegadoPorNombre: item.denegadoPorNombre || (item.denegadoPor && typeof item.denegadoPor === 'object' && item.denegadoPor.nombre ? item.denegadoPor.nombre : 'N/A'),
                     creadorNombre: (item.responsableId && typeof item.responsableId === 'object' && item.responsableId.nombre) ? item.responsableId.nombre : (item.responsable || 'N/A'),
                     fechaDenegacion: item.fechaDenegacion || null,
                 };
