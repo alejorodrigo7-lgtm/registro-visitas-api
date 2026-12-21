@@ -120,6 +120,11 @@ router.get('/denegadas-pendientes',
 );
 
 // Listar transferencias DENEGADAS del creador (Creador)
+router.get('/denegadas-por-creador',
+  authorize('Admin', 'Jefe', 'Coordinador'),
+  transferenciaController.getDenegadasPorCreador
+);
+
 router.get('/mis-denegadas-count',
   authorize('Admin', 'Jefe', 'Coordinador'),
   transferenciaController.getMisDenegadasCount

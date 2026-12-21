@@ -980,4 +980,59 @@ exports.getMisDenegadasCount = async (req, res) => {
   }
 };
 
+
+// ============================================
+// CONTEO DE DENEGADAS PENDIENTES POR CREADOR
+// ============================================
+exports.getDenegadasPorCreador = async (req, res) => {
+  try {
+    const Transferencia = require('../models/Transferencia');
+    const User = require('../models/User');
+
+    // Agrupar por responsableId las DENEGADAS pendientes
+    const grupos = await Transferencia.aggregate([
+      {
+        $match: {
+          estado: 'DENEGADA',
+          'resolucion.estado': 'denegada',
+          $or: [
+            { 'resolucion.descripcion': { $exists: false } },
+            { 'resolucion.descripcion': '' },
+          ],
+        },
+      },
+      {
+        $group: {
+          _id: '$responsableId',
+          total: { $sum: 1 },
+        },
+      },
+      { $sort: { total: -1 } },
+    ]);
+
+    // Obtener nombres de los creadores
+    const ids = grupos.map(g => g._id).filter(Boolean);
+    let usuarios = [];
+    if (ids.length > 0) {
+      usuarios = await User.find({ _id: { $in: ids } }, 'nombre email').lean();
+    }
+    const usuarioMap = {};
+    usuarios.forEach(u => { usuarioMap[String(u._id)] = u; });
+
+    const data = grupos.map(g => ({
+      creadorId: g._id ? String(g._id) : null,
+      creadorNombre: g._id && usuarioMap[String(g._id)]
+        ? usuarioMap[String(g._id)].nombre
+        : (g._id ? 'Desconocido' : 'Sin creador'),
+      total: g.total,
+    }));
+
+    const totalGeneral = data.reduce((acc, d) => acc + d.total, 0);
+
+    res.json({ success: true, data, totalGeneral });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 console.log('✅ Controlador de transferencias cargado correctamente');
