@@ -284,9 +284,32 @@ exports.getTransferencias = async (req, res) => {
 
     const transferencias = await Transferencia.find(query)
       .populate('responsableId', 'nombre email rol')
-      .populate('denegadoPor', 'nombre email rol')
       .sort({ createdAt: -1 })
-      .limit(limite);
+      .limit(limite)
+      .lean();
+
+    // Match manual de denegadoPor (puede estar guardado como String o ObjectId)
+    const denegadoPorIds = [...new Set(
+      transferencias
+        .map(t => t.denegadoPor)
+        .filter(Boolean)
+        .map(id => String(id))
+    )];
+    let usuariosDenegadores = [];
+    if (denegadoPorIds.length > 0) {
+      usuariosDenegadores = await User.find(
+        { _id: { $in: denegadoPorIds } },
+        'nombre email rol'
+      ).lean();
+    }
+    const denegadorMap = {};
+    usuariosDenegadores.forEach(u => {
+      denegadorMap[String(u._id)] = u;
+    });
+    transferencias.forEach(t => {
+      const key = t.denegadoPor ? String(t.denegadoPor) : null;
+      t.denegadoPorNombre = key && denegadorMap[key] ? denegadorMap[key].nombre : null;
+    });
 
     res.json({
       success: true,
