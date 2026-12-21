@@ -40,6 +40,9 @@ const TransferenciasDenegadas = ({ navigation }) => {
     const [transferenciasFiltradas, setTransferenciasFiltradas] = useState([]);
     const [error, setError] = useState(null);
     const [searchText, setSearchText] = useState('');
+    const [conteoPorCreador, setConteoPorCreador] = useState([]);
+    const [totalGeneral, setTotalGeneral] = useState(0);
+    const [creadorFiltro, setCreadorFiltro] = useState(null); // null = todos
     
     const [modalVisible, setModalVisible] = useState(false);
     const [transferenciaSeleccionada, setTransferenciaSeleccionada] = useState(null);
@@ -73,6 +76,16 @@ const TransferenciasDenegadas = ({ navigation }) => {
     useEffect(() => {
         cargarTransferenciasDenegadas();
     }, []);
+
+    const cargarConteoPorCreador = async () => {
+        try {
+            const resp = await api.get('/transferencias/denegadas-por-creador');
+            setConteoPorCreador(resp.data.data || []);
+            setTotalGeneral(resp.data.totalGeneral || 0);
+        } catch (e) {
+            console.log('No se pudo cargar conteo por creador:', e.message);
+        }
+    };
 
     const cargarTransferenciasDenegadas = async () => {
         try {
@@ -117,6 +130,7 @@ const TransferenciasDenegadas = ({ navigation }) => {
             
             setTransferencias(itemsSeguros);
             setTransferenciasFiltradas(itemsSeguros);
+            cargarConteoPorCreador();
             console.log('✅ Cargadas denegadas:', itemsSeguros.length);
             
         } catch (error) {
@@ -139,6 +153,13 @@ const TransferenciasDenegadas = ({ navigation }) => {
             return;
         }
         let filtradas = [...transferencias];
+
+        // Filtro por creador (chip)
+        if (creadorFiltro) {
+            filtradas = filtradas.filter(t => (t.creadorNombre || '') === creadorFiltro);
+        }
+
+        // Filtro por texto de busqueda (incluye creadorNombre)
         if (searchText.trim() !== '') {
             const texto = searchText.trim().toLowerCase();
             filtradas = filtradas.filter(t => {
@@ -146,12 +167,13 @@ const TransferenciasDenegadas = ({ navigation }) => {
                     (t.nombreUsuario || '').toLowerCase().includes(texto) ||
                     (t.codigoIdentificador || '').toLowerCase().includes(texto) ||
                     (t.numeroDocumento || '').toLowerCase().includes(texto) ||
-                    (t.notaDenegacion || '').toLowerCase().includes(texto)
+                    (t.notaDenegacion || '').toLowerCase().includes(texto) ||
+                    (t.creadorNombre || '').toLowerCase().includes(texto)
                 );
             });
         }
         setTransferenciasFiltradas(filtradas);
-    }, [searchText, transferencias]);
+    }, [searchText, transferencias, creadorFiltro]);
 
     const getEstadoColor = (estado) => {
         const colors = {
@@ -292,6 +314,29 @@ const TransferenciasDenegadas = ({ navigation }) => {
             </View>
 
             <View style={styles.searchContainer}>
+                {/* Chips de filtro por creador */}
+                <ScrollView horizontal showsHorizontalScrollIndicator={false} style={styles.chipsScroll}>
+                    <TouchableOpacity
+                        style={[styles.chip, creadorFiltro === null && styles.chipActivo]}
+                        onPress={() => setCreadorFiltro(null)}
+                    >
+                        <Text style={[styles.chipText, creadorFiltro === null && styles.chipTextActivo]}>
+                            Todos ({totalGeneral})
+                        </Text>
+                    </TouchableOpacity>
+                    {conteoPorCreador.map((c) => (
+                        <TouchableOpacity
+                            key={c.creadorId || c.creadorNombre}
+                            style={[styles.chip, creadorFiltro === c.creadorNombre && styles.chipActivo]}
+                            onPress={() => setCreadorFiltro(c.creadorNombre)}
+                        >
+                            <Text style={[styles.chipText, creadorFiltro === c.creadorNombre && styles.chipTextActivo]}>
+                                {c.creadorNombre} ({c.total})
+                            </Text>
+                        </TouchableOpacity>
+                    ))}
+                </ScrollView>
+
                 <View style={styles.searchBar}>
                     <Text style={styles.searchIcon}>🔍</Text>
                     <TextInput
@@ -673,6 +718,28 @@ const styles = StyleSheet.create({
         backgroundColor: '#FFFFFF',
         borderBottomWidth: 1,
         borderBottomColor: '#F0F0F0',
+    },
+    chipsScroll: {
+        marginBottom: 8,
+    },
+    chip: {
+        paddingHorizontal: 12,
+        paddingVertical: 6,
+        borderRadius: 16,
+        backgroundColor: '#F0F0F0',
+        marginRight: 8,
+    },
+    chipActivo: {
+        backgroundColor: '#FF6B6B',
+    },
+    chipText: {
+        fontSize: 13,
+        color: '#636E72',
+        fontWeight: '500',
+    },
+    chipTextActivo: {
+        color: '#FFFFFF',
+        fontWeight: 'bold',
     },
     searchBar: {
         flexDirection: 'row',
