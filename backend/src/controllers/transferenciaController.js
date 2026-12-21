@@ -958,4 +958,26 @@ exports.eliminarTransferencia = async (req, res) => {
   }
 };
 
+
+// ============================================
+// CONTEO DE DENEGADAS PENDIENTES DEL CREADOR
+// ============================================
+exports.getMisDenegadasCount = async (req, res) => {
+  try {
+    const Transferencia = require('../models/Transferencia');
+    const total = await Transferencia.countDocuments({
+      responsableId: req.user._id,
+      estado: 'DENEGADA',
+      'resolucion.estado': 'denegada',
+      $or: [
+        { 'resolucion.descripcion': { $exists: false } },
+        { 'resolucion.descripcion': '' },
+      ],
+    });
+    res.json({ success: true, total });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
 console.log('✅ Controlador de transferencias cargado correctamente');
