@@ -655,7 +655,7 @@ exports.getTransferenciasByEstado = async (req, res) => {
     const transferencias = await Transferencia.find(query)
       .populate('responsableId', 'nombre email rol')
       .sort({ createdAt: -1 })
-      .limit(limite);
+      .limit(limite)
       .lean();
 
     // Match manual de denegadoPor
