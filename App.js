@@ -331,7 +331,62 @@ const AppInitializer = ({ children }) => {
   const syncUnsubscribeRef = useRef(null);
   const locationWatchIdRef = useRef(null);
 
+      
   useEffect(() => {
+    // ============================================
+    // DEEP LINKING DE NOTIFICACIONES PUSH
+    // ============================================
+    let notifResponseSub = null;
+
+    if (Platform.OS !== 'web') {
+      // 1) Al montar, verificar si la app se abrio desde una notificacion (app cerrada)
+      Notifications.getLastNotificationResponseAsync().then(response => {
+        if (response) {
+          const data = response.notification.request.content.data || {};
+          const url = data.url;
+          console.log('[DEEP LINK] App abierta desde notificacion. data:', JSON.stringify(data));
+          if (typeof url === 'string' && url.startsWith('/')) {
+            const screenName = url.replace(/^\//, '');
+            console.log('[DEEP LINK] Navegando (initial) a:', screenName);
+            setTimeout(() => {
+              if (navigationRef.isReady()) {
+                navigationRef.navigate(screenName);
+              } else {
+                console.log('[DEEP LINK] navigationRef no ready en initial');
+              }
+            }, 1500);
+          }
+          Notifications.clearLastNotificationResponse();
+        }
+      }).catch(e => console.log('[DEEP LINK] Error getLastNotificationResponse:', e.message));
+
+      // 2) Listener cuando el usuario TOCA una notificacion (app abierta/background)
+      notifResponseSub = Notifications.addNotificationResponseReceivedListener(response => {
+        const data = response.notification.request.content.data || {};
+        const url = data.url;
+        console.log('[DEEP LINK] Notificacion tocada. data:', JSON.stringify(data));
+
+        if (typeof url === 'string' && url.startsWith('/')) {
+          const screenName = url.replace(/^\//, '');
+          console.log('[DEEP LINK] Navegando a screen:', screenName);
+          if (navigationRef.isReady()) {
+            navigationRef.navigate(screenName);
+          } else {
+            setTimeout(() => {
+              if (navigationRef.isReady()) {
+                navigationRef.navigate(screenName);
+              } else {
+                console.log('[DEEP LINK] navigationRef no ready');
+              }
+            }, 1000);
+          }
+        } else {
+          console.log('[DEEP LINK] No hay url valida en el payload');
+        }
+        Notifications.clearLastNotificationResponse();
+      });
+    }
+
     const inicializarApp = async () => {
       try {
         await initDatabase();
@@ -368,6 +423,9 @@ const AppInitializer = ({ children }) => {
     inicializarApp();
     
     return () => {
+      if (notifResponseSub) {
+        notifResponseSub.remove();
+      }
       if (syncUnsubscribeRef.current) {
         syncUnsubscribeRef.current();
       }
