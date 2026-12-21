@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../services/api';
 import * as Notifications from 'expo-notifications';
+import { Alert } from 'react-native';
 
 const AuthContext = createContext();
 
@@ -34,6 +35,31 @@ export const AuthProvider = ({ children }) => {
         await AsyncStorage.setItem('user', JSON.stringify(userData));
         
         setUser(userData);
+
+        // Verificar si el creador tiene transferencias denegadas pendientes
+        try {
+          const countResp = await api.get('/transferencias/mis-denegadas-count');
+          const total = countResp.data?.total || 0;
+          if (total > 0) {
+            Alert.alert(
+              'Transferencias denegadas',
+              `Tienes ${total} transferencia${total !== 1 ? 's' : ''} denegada${total !== 1 ? 's' : ''} por resolver`,
+              [
+                { text: 'Después', style: 'cancel' },
+                {
+                  text: 'Ver ahora',
+                  onPress: () => {
+                    // Navegacion se maneja desde MenuPrincipal o via evento
+                    // Por ahora solo cerramos el Alert
+                  },
+                },
+              ]
+            );
+          }
+        } catch (countError) {
+          console.log('No se pudo obtener conteo de denegadas:', countError.message);
+        }
+
         return { success: true, user: userData };
       } else {
         return { success: false, error: 'Credenciales incorrectas' };
