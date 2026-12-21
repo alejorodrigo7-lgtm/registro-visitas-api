@@ -115,14 +115,13 @@ export function setupPushListeners() {
     // Alert.alert(title, body);
   });
 
-  const responseListener = Notifications.addNotificationResponseReceivedListener((response) => {
-    console.log('👆 Notificacion tocada:', response);
-  });
+  // NOTA: El responseListener (cuando se toca la notificacion) lo maneja App.js
+  // en el linking.subscribe para navegar al url del payload.
+  // No registrar otro aqui para evitar conflictos.
 
   return () => {
     Notifications.removeNotificationSubscription(notificationListener);
-    Notifications.removeNotificationSubscription(responseListener);
-  };
+    };
 }
 
 // ============================================
@@ -223,10 +222,10 @@ export async function getStoredPushToken() {
 // CONFIGURAR LISTENERS (compatibilidad con App.js)
 // ============================================
 export const setupNotificationListeners = () => {
-  console.log('📱 Configurando listeners de notificaciones (compatibilidad)...');
+  console.log('Configurando listeners de notificaciones (compatibilidad)...');
 
   if (Platform.OS !== 'web') {
-    console.log('📱 Notificaciones configuradas (modo compatibilidad)');
+    console.log('Notificaciones configuradas (modo compatibilidad)');
 
     try {
       const unsubscribe = setupPushListeners();
@@ -236,25 +235,25 @@ export const setupNotificationListeners = () => {
             if (typeof unsubscribe === 'function') {
               unsubscribe();
             }
-            console.log('🧹 Listener de notificaciones removido');
+            console.log('Listener de notificaciones removido');
           },
         },
         responseSubscription: {
-          remove: () => console.log('🧹 Response listener removido'),
+          remove: () => console.log('Response listener removido'),
         },
       };
     } catch (error) {
-      console.log('⚠️ Error configurando listeners:', error);
+      console.log('Error configurando listeners:', error);
+      return {
+        subscription: { remove: () => {} },
+        responseSubscription: { remove: () => {} },
+      };
     }
   }
 
   return {
-    subscription: {
-      remove: () => console.log('🧹 Listener removido'),
-    },
-    responseSubscription: {
-      remove: () => console.log('🧹 Response listener removido'),
-    },
+    subscription: { remove: () => {} },
+    responseSubscription: { remove: () => {} },
   };
 };
 

@@ -16,6 +16,21 @@ import {
 import { useAuth } from '../context/AuthContext';
 import api from '../services/api';
 import Icon from 'react-native-vector-icons/MaterialIcons';
+import DateTimePicker from '@react-native-community/datetimepicker';
+import { Picker } from '@react-native-picker/picker';
+
+const bancosCuentas = [
+    'Nº 4738408100 Banco Pichincha de Mary Luz Cordoba',
+    'DE UNA PICHINCHA',
+    'Nº 440777713 Banco Internacional de mary luz cordoba',
+    'Nº 1062290134 Banco Pacifico de Mary Luz Cordoba',
+    'Nº 0002883320 Banco Guayaquil de Mary Luz Córdoba',
+    'Nº 12673124431 Produbanco de Isabela Cordoba',
+    'Nº 10686771544 Banco Pacifico de Isabela Cordoba',
+    'Nº 00027212641 Banco Guayaquil de Isabela Córdoba',
+    'Nº 2213045031 Banco Pichincha de Mary Luz Cordoba',
+    'WRIVERA',
+];
 
 const TransferenciasDenegadas = ({ navigation }) => {
     const { user } = useAuth();
@@ -33,6 +48,8 @@ const TransferenciasDenegadas = ({ navigation }) => {
     const [modalResolverVisible, setModalResolverVisible] = useState(false);
     const [resolucionDescripcion, setResolucionDescripcion] = useState('');
     const [camposEditables, setCamposEditables] = useState({ numeroDocumento: '', valor: 0, bancoCuenta: '', soporte: '', barrio: '', zonaSector: '', fechaTransferencia: '' });
+    const [mostrarCalendario, setMostrarCalendario] = useState(false);
+    const [fechaSeleccionada, setFechaSeleccionada] = useState(new Date());
 
     // Validar imagen (soporta Cloudinary y Base64)
     const validarImagen = (item) => {
@@ -187,6 +204,8 @@ const TransferenciasDenegadas = ({ navigation }) => {
             zonaSector: item.zonaSector || '',
             fechaTransferencia: item.fechaTransferencia || '',
         });
+        setFechaSeleccionada(item.fechaTransferencia ? new Date(item.fechaTransferencia) : new Date());
+        setMostrarCalendario(false);
         setModalResolverVisible(true);
     };
 
@@ -505,12 +524,18 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                 />
 
                                 <Text style={styles.modalLabel}>Banco / Cuenta:</Text>
-                                <TextInput
-                                    style={styles.input}
-                                    value={camposEditables.bancoCuenta}
-                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, bancoCuenta: t })}
-                                    placeholder="Banco / cuenta"
-                                />
+                                <View style={styles.pickerContainer}>
+                                    <Picker
+                                        selectedValue={camposEditables.bancoCuenta}
+                                        onValueChange={(itemValue) => setCamposEditables({ ...camposEditables, bancoCuenta: itemValue })}
+                                        style={styles.picker}
+                                    >
+                                        <Picker.Item label="Seleccionar banco/cuenta..." value="" />
+                                        {bancosCuentas.map((banco) => (
+                                            <Picker.Item key={banco} label={banco} value={banco} />
+                                        ))}
+                                    </Picker>
+                                </View>
 
                                 <Text style={styles.modalLabel}>Soporte:</Text>
                                 <TextInput
@@ -537,12 +562,28 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                 />
 
                                 <Text style={styles.modalLabel}>Fecha de transferencia:</Text>
-                                <TextInput
+                                <TouchableOpacity
                                     style={styles.input}
-                                    value={camposEditables.fechaTransferencia ? String(camposEditables.fechaTransferencia).substring(0, 10) : ''}
-                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, fechaTransferencia: t })}
-                                    placeholder="YYYY-MM-DD"
-                                />
+                                    onPress={() => setMostrarCalendario(true)}
+                                >
+                                    <Text style={{ fontSize: 15, color: '#2D3436' }}>
+                                        {fechaSeleccionada ? fechaSeleccionada.toLocaleDateString('es-ES') : 'Seleccionar fecha'}
+                                    </Text>
+                                </TouchableOpacity>
+                                {mostrarCalendario && (
+                                    <DateTimePicker
+                                        value={fechaSeleccionada || new Date()}
+                                        mode="date"
+                                        display="default"
+                                        onChange={(event, selectedDate) => {
+                                            setMostrarCalendario(false);
+                                            if (selectedDate) {
+                                                setFechaSeleccionada(selectedDate);
+                                                setCamposEditables({ ...camposEditables, fechaTransferencia: selectedDate.toISOString() });
+                                            }
+                                        }}
+                                    />
+                                )}
 
                                 <Text style={styles.modalLabel}>Descripcion de la resolucion (obligatoria):</Text>
                                 <TextInput
@@ -869,6 +910,17 @@ const styles = StyleSheet.create({
         padding: 10,
         marginTop: 6,
         fontSize: 14,
+    },
+    pickerContainer: {
+        borderWidth: 1,
+        borderColor: '#DDD',
+        borderRadius: 8,
+        marginTop: 6,
+        overflow: 'hidden',
+    },
+    picker: {
+        height: 50,
+        width: '100%',
     },
     botonGuardar: {
         backgroundColor: '#00B894',
