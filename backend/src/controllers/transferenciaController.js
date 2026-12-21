@@ -297,10 +297,16 @@ exports.getTransferencias = async (req, res) => {
     )];
     let usuariosDenegadores = [];
     if (denegadoPorIds.length > 0) {
-      usuariosDenegadores = await User.find(
-        { _id: { $in: denegadoPorIds } },
-        'nombre email rol'
-      ).lean();
+      const mongoose = require('mongoose');
+      const idsObjectId = denegadoPorIds
+        .filter(id => mongoose.Types.ObjectId.isValid(id))
+        .map(id => new mongoose.Types.ObjectId(id));
+      if (idsObjectId.length > 0) {
+        usuariosDenegadores = await User.find(
+          { _id: { $in: idsObjectId } },
+          'nombre email rol'
+        ).lean();
+      }
     }
     const denegadorMap = {};
     usuariosDenegadores.forEach(u => {
