@@ -164,7 +164,7 @@ export default function RevisionResoluciones({ navigation }) {
         renderItem={renderItem}
         contentContainerStyle={{ padding: 16 }}
         ListEmptyComponent={
-          <Text style={styles.empty}>No hay transferencias denegadas pendientes</Text>
+          <Text style={styles.empty}>No hay resoluciones pendientes de revisar</Text>
         }
       />
 
