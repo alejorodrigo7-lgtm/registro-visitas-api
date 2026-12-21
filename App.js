@@ -189,25 +189,15 @@ const ThemedNavigation = () => {
           if (typeof notificationUrl === 'string') return notificationUrl;
         },
         subscribe(listener) {
+          // Solo el Linking (para URLs externas). Las notificaciones se manejan
+          // con un listener propio en AppInitializer para mas robustez.
           const onReceiveURL = ({ url }) => {
             console.log('[DEEP LINK] Linking url recibida:', url);
             listener(url);
           };
           const eventListenerSubscription = Linking.addEventListener('url', onReceiveURL);
-          const subscription = Notifications.addNotificationResponseReceivedListener(response => {
-            console.log('[DEEP LINK] Notificacion tocada. data:', JSON.stringify(response.notification.request.content.data));
-            const url = response.notification.request.content.data?.url;
-            if (typeof url === 'string') {
-              console.log('[DEEP LINK] Navegando a:', url);
-              listener(url);
-            } else {
-              console.log('[DEEP LINK] No hay url en el payload');
-            }
-            Notifications.clearLastNotificationResponse();
-          });
           return () => {
             eventListenerSubscription.remove();
-            subscription.remove();
           };
         },
       }}
