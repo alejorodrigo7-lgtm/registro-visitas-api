@@ -2,7 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { Platform } from 'react-native';
 import * as Notifications from 'expo-notifications';
 import { Linking } from 'react-native';
-import { NavigationContainer } from '@react-navigation/native';
+import { NavigationContainer, createNavigationContainerRef } from '@react-navigation/native';
+
+export const navigationRef = createNavigationContainerRef();
 import { createStackNavigator } from '@react-navigation/stack';
 import { StatusBar } from 'expo-status-bar';
 import { AuthProvider, useAuth } from './src/context/AuthContext';
@@ -152,6 +154,7 @@ const ThemedNavigation = () => {
 
   return (
     <NavigationContainer
+      ref={navigationRef}
       linking={{
         prefixes: ['com.ra2p.app://', 'ra2p://'],
         config: {

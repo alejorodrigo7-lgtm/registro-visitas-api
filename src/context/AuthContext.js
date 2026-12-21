@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, useEffect } from 'react';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import api from '../services/api';
 import * as Notifications from 'expo-notifications';
+import { navigationRef } from '../../App';
 import { Alert } from 'react-native';
 
 const AuthContext = createContext();
@@ -49,8 +50,9 @@ export const AuthProvider = ({ children }) => {
                 {
                   text: 'Ver ahora',
                   onPress: () => {
-                    // Navegacion se maneja desde MenuPrincipal o via evento
-                    // Por ahora solo cerramos el Alert
+                    if (navigationRef.isReady()) {
+                      navigationRef.navigate('TransferenciasDenegadas');
+                    }
                   },
                 },
               ]
