@@ -38,6 +38,7 @@ const enviarNotificacionPush = async (userId, { title, body, data = {} }) => {
     };
 
     console.log(`📤 Enviando push a ${user.email}`);
+    console.log(`📦 DATA del push:`, JSON.stringify(data));
     console.log(`📱 Token: ${user.expoPushToken.substring(0, 20)}...`);
 
     // Enviar notificación
