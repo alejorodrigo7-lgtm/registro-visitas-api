@@ -284,6 +284,7 @@ exports.getTransferencias = async (req, res) => {
 
     const transferencias = await Transferencia.find(query)
       .populate('responsableId', 'nombre email rol')
+      .populate('denegadoPor', 'nombre email rol')
       .sort({ createdAt: -1 })
       .limit(limite);
 
@@ -651,7 +652,12 @@ exports.getDenegadasPendientes = async (req, res) => {
     const transferencias = await Transferencia.find({
       estado: 'DENEGADA',
       'resolucion.estado': 'denegada',
-    }).sort({ fechaDenegacion: -1 }).lean();
+    'resolucion.descripcion': { $exists: true, $ne: '' },
+    })
+      .populate('responsableId', 'nombre email rol')
+      .populate('denegadoPor', 'nombre email rol')
+      .sort({ fechaDenegacion: -1 })
+      .lean();
     res.json({ success: true, data: transferencias });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
@@ -665,7 +671,11 @@ exports.getMisDenegadas = async (req, res) => {
       responsableId: req.user._id,
       estado: 'DENEGADA',
       'resolucion.estado': 'denegada',
-    }).sort({ fechaDenegacion: -1 }).lean();
+    })
+      .populate('responsableId', 'nombre email rol')
+      .populate('denegadoPor', 'nombre email rol')
+      .sort({ fechaDenegacion: -1 })
+      .lean();
     res.json({ success: true, data: transferencias });
   } catch (error) {
     res.status(500).json({ success: false, message: error.message });
