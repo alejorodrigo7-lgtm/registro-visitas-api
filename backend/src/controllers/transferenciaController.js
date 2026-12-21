@@ -807,16 +807,11 @@ exports.aprobarResolucion = async (req, res) => {
       estado: { $in: ['SUBIDA', 'CONFIRMADA', 'INGRESADA', 'EN_REVISION'] },
     });
     if (duplicado) {
-      return res.status(400).json({
-        success: false,
-        message: 'El numero de documento ' + transferencia.numeroDocumento + ' ya existe en la transferencia SUBIDA (' + duplicado.nombreUsuario + '). La transferencia DENEGADA debe ser eliminada. La transferencia SUBIDA se mantiene.',
-        duplicado: {
-          _id: duplicado._id,
-          nombreUsuario: duplicado.nombreUsuario,
-          numeroDocumento: duplicado.numeroDocumento,
-          estado: duplicado.estado,
-        },
-      });
+      // La transferencia vieja (duplicado) es la que se elimina.
+      // La nueva (esta que se esta aprobando) se mantiene y pasa a SUBIDA.
+      console.log('Duplicado detectado. Eliminando la transferencia vieja:', duplicado._id, '-', duplicado.nombreUsuario);
+      await Transferencia.findByIdAndDelete(duplicado._id);
+      console.log('Transferencia vieja eliminada. La nueva (modificada) se mantiene.');
     }
 
     transferencia.estado = 'SUBIDA';
