@@ -656,6 +656,37 @@ exports.getTransferenciasByEstado = async (req, res) => {
       .populate('responsableId', 'nombre email rol')
       .sort({ createdAt: -1 })
       .limit(limite);
+      .lean();
+
+    // Match manual de denegadoPor
+    const denegadoPorIds = [...new Set(
+      transferencias
+        .map(t => t.denegadoPor)
+        .filter(Boolean)
+        .map(id => String(id))
+    )];
+    let usuariosDenegadores = [];
+    if (denegadoPorIds.length > 0) {
+      const mongoose = require('mongoose');
+      const idsObjectId = denegadoPorIds
+        .filter(id => mongoose.Types.ObjectId.isValid(id))
+        .map(id => new mongoose.Types.ObjectId(id));
+      if (idsObjectId.length > 0) {
+        usuariosDenegadores = await User.find(
+          { _id: { $in: idsObjectId } },
+          'nombre email rol'
+        ).lean();
+      }
+    }
+    const denegadorMap = {};
+    usuariosDenegadores.forEach(u => {
+      denegadorMap[String(u._id)] = u;
+    });
+    transferencias.forEach(t => {
+      const key = t.denegadoPor ? String(t.denegadoPor) : null;
+      t.denegadoPorNombre = key && denegadorMap[key] ? denegadorMap[key].nombre : null;
+    });
+
 
     console.log(`✅ Encontradas: ${transferencias.length}`);
     
@@ -720,7 +751,7 @@ exports.getMisDenegadas = async (req, res) => {
 exports.resolverTransferenciaDenegada = async (req, res) => {
   try {
     const { id } = req.params;
-    const { descripcion, numeroDocumento, valor, imagenComprobante, bancoCuenta, soporte, barrio, zonaSector } = req.body;
+    const { descripcion, numeroDocumento, valor, imagenComprobante, bancoCuenta, soporte, barrio, zonaSector, fechaTransferencia } = req.body;
     const Transferencia = require('../models/Transferencia');
     const transferencia = await Transferencia.findById(id);
     if (!transferencia) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
@@ -732,6 +763,7 @@ exports.resolverTransferenciaDenegada = async (req, res) => {
     if (soporte) transferencia.soporte = soporte;
     if (barrio) transferencia.barrio = barrio;
     if (zonaSector) transferencia.zonaSector = zonaSector;
+    if (fechaTransferencia) transferencia.fechaTransferencia = new Date(fechaTransferencia);
     transferencia.resolucion = {
       ...transferencia.resolucion,
       estado: 'denegada',
