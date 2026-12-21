@@ -138,16 +138,11 @@ export const AuthProvider = ({ children }) => {
         refreshUnreadCount();
       });
 
-      // Listener cuando el usuario toca la notificacion
-      const responseListener = Notifications.addNotificationResponseReceivedListener(() => {
-        console.log('Notificacion tocada, refrescando badge...');
-        refreshUnreadCount();
-      });
-
+      // NOTA: El responseListener (cuando se toca la notificacion) lo maneja App.js
+      // para navegar al url del payload. No registrar otro aqui para evitar conflictos.
       return () => {
         clearInterval(interval);
         Notifications.removeNotificationSubscription(notificationListener);
-        Notifications.removeNotificationSubscription(responseListener);
       };
     } else {
       setUnreadCount(0);
