@@ -92,6 +92,8 @@ const TransferenciasDenegadas = ({ navigation }) => {
                     tieneImagen: imagenValida !== null,
                     notaDenegacion: item.notaDenegacion || 'Sin nota',
                     denegadoPor: item.denegadoPor || 'N/A',
+                    denegadoPorNombre: (item.denegadoPor && typeof item.denegadoPor === 'object' && item.denegadoPor.nombre) ? item.denegadoPor.nombre : (typeof item.denegadoPor === 'string' ? item.denegadoPor : 'N/A'),
+                    creadorNombre: (item.responsableId && typeof item.responsableId === 'object' && item.responsableId.nombre) ? item.responsableId.nombre : (item.responsable || 'N/A'),
                     fechaDenegacion: item.fechaDenegacion || null,
                 };
             });
@@ -320,6 +322,7 @@ const TransferenciasDenegadas = ({ navigation }) => {
 
                             <Text style={styles.transferenciaNombre}>{item.nombreUsuario || 'Sin nombre'}</Text>
                             <Text style={styles.transferenciaDocumento}>📄 Documento: {item.numeroDocumento || 'N/A'}</Text>
+                            <Text style={styles.transferenciaDocumento}>Creador: {item.creadorNombre || 'N/A'}</Text>
 
                             <View style={styles.transferenciaFooter}>
                                 <Text style={styles.transferenciaInfo}>💰 {formatValor(item.valor)}</Text>
@@ -360,7 +363,7 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                     Denegado: {formatFecha(item.fechaDenegacion)}
                                 </Text>
                                 <Text style={styles.footerCardText}>
-                                    Por: {item.denegadoPor || 'N/A'}
+                                    Por: {item.denegadoPorNombre || 'N/A'}
                                 </Text>
                             </View>
                         </TouchableOpacity>
@@ -419,8 +422,11 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                     </Text>
                                 </View>
 
+                                <Text style={styles.modalLabel}>Creador:</Text>
+                                <Text style={styles.modalValue}>{transferenciaSeleccionada.creadorNombre || 'N/A'}</Text>
+
                                 <Text style={styles.modalLabel}>Denegado por:</Text>
-                                <Text style={styles.modalValue}>{transferenciaSeleccionada.denegadoPor || 'N/A'}</Text>
+                                <Text style={styles.modalValue}>{transferenciaSeleccionada.denegadoPorNombre || 'N/A'}</Text>
 
                                 <Text style={styles.modalLabel}>Fecha de denegación:</Text>
                                 <Text style={styles.modalValue}>{formatFecha(transferenciaSeleccionada.fechaDenegacion)}</Text>
