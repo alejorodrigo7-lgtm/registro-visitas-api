@@ -302,18 +302,24 @@ exports.getTransferencias = async (req, res) => {
         .filter(id => mongoose.Types.ObjectId.isValid(id))
         .map(id => new mongoose.Types.ObjectId(id));
       if (idsObjectId.length > 0) {
+        console.log('[DEBUG] denegadoPorIds:', denegadoPorIds);
+        console.log('[DEBUG] idsObjectId:', idsObjectId);
         usuariosDenegadores = await User.find(
           { _id: { $in: idsObjectId } },
           'nombre email rol'
         ).lean();
+        console.log('[DEBUG] usuariosDenegadores encontrados:', usuariosDenegadores.length);
+        console.log('[DEBUG] usuariosDenegadores:', JSON.stringify(usuariosDenegadores));
       }
     }
     const denegadorMap = {};
     usuariosDenegadores.forEach(u => {
       denegadorMap[String(u._id)] = u;
     });
+    console.log('[DEBUG] denegadorMap keys:', Object.keys(denegadorMap));
     transferencias.forEach(t => {
       const key = t.denegadoPor ? String(t.denegadoPor) : null;
+      console.log('[DEBUG] t.denegadoPor:', t.denegadoPor, 'key:', key, 'match:', !!denegadorMap[key]);
       t.denegadoPorNombre = key && denegadorMap[key] ? denegadorMap[key].nombre : null;
     });
 
