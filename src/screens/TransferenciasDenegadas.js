@@ -32,7 +32,7 @@ const TransferenciasDenegadas = ({ navigation }) => {
     const [fotoAmpliada, setFotoAmpliada] = useState(null);
     const [modalResolverVisible, setModalResolverVisible] = useState(false);
     const [resolucionDescripcion, setResolucionDescripcion] = useState('');
-    const [camposEditables, setCamposEditables] = useState({ numeroDocumento: '', valor: 0, bancoCuenta: '', soporte: '', barrio: '', zonaSector: '' });
+    const [camposEditables, setCamposEditables] = useState({ numeroDocumento: '', valor: 0, bancoCuenta: '', soporte: '', barrio: '', zonaSector: '', fechaTransferencia: '' });
 
     // Validar imagen (soporta Cloudinary y Base64)
     const validarImagen = (item) => {
@@ -185,6 +185,7 @@ const TransferenciasDenegadas = ({ navigation }) => {
             soporte: item.soporte || '',
             barrio: item.barrio || '',
             zonaSector: item.zonaSector || '',
+            fechaTransferencia: item.fechaTransferencia || '',
         });
         setModalResolverVisible(true);
     };
@@ -533,6 +534,14 @@ const TransferenciasDenegadas = ({ navigation }) => {
                                     value={camposEditables.zonaSector}
                                     onChangeText={(t) => setCamposEditables({ ...camposEditables, zonaSector: t })}
                                     placeholder="Zona / sector"
+                                />
+
+                                <Text style={styles.modalLabel}>Fecha de transferencia:</Text>
+                                <TextInput
+                                    style={styles.input}
+                                    value={camposEditables.fechaTransferencia ? String(camposEditables.fechaTransferencia).substring(0, 10) : ''}
+                                    onChangeText={(t) => setCamposEditables({ ...camposEditables, fechaTransferencia: t })}
+                                    placeholder="YYYY-MM-DD"
                                 />
 
                                 <Text style={styles.modalLabel}>Descripcion de la resolucion (obligatoria):</Text>
