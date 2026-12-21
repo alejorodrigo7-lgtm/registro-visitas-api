@@ -53,34 +53,8 @@ export default function RevisionResoluciones({ navigation }) {
       setModalVisible(false);
       cargarTransferencias();
     } catch (e) {
-      const status = e.response?.status;
       const data = e.response?.data;
-
-      if (status === 400 && data?.duplicado) {
-        Alert.alert(
-          'Transferencia duplicada',
-          data.message,
-          [
-            { text: 'Cancelar', style: 'cancel' },
-            {
-              text: 'Eliminar',
-              style: 'destructive',
-              onPress: async () => {
-                try {
-                  await api.delete(`/transferencias/${transferenciaSel._id}`);
-                  Alert.alert('Eliminada', 'La transferencia DENEGADA fue eliminada');
-                  setModalVisible(false);
-                  cargarTransferencias();
-                } catch (err) {
-                  Alert.alert('Error', err.response?.data?.message || 'No se pudo eliminar');
-                }
-              },
-            },
-          ]
-        );
-      } else {
-        Alert.alert('Error', data?.message || 'No se pudo aprobar');
-      }
+      Alert.alert('Error', data?.message || 'No se pudo aprobar');
     } finally {
       setProcesando(false);
     }
