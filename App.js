@@ -168,7 +168,7 @@ const ThemedNavigation = () => {
             CajasMenu: 'CajasMenu',
             ServiciosMenu: 'ServiciosMenu',
             TransferenciasMenu: 'TransferenciasMenu',
-            Visitas: 'Visitas',
+            RegistroVisita: 'RegistroVisita',
             DesconexionesMenu: 'DesconexionesMenu',
             RevisionGestion: 'RevisionGestion',
             GestionHorarios: 'GestionHorarios',
