@@ -210,6 +210,7 @@ exports.subirTransferencia = async (req, res) => {
           estado: 'SUBIDA',
           tipo: 'NUEVA_TRANSFERENCIA',
           screen: 'RevisionTransferencias',
+          url: '/RevisionTransferencias',
         },
       });
     }
@@ -236,6 +237,7 @@ exports.subirTransferencia = async (req, res) => {
             estado: 'SUBIDA',
             tipo: 'NUEVA_TRANSFERENCIA',
             screen: 'RevisionTransferencias',
+          url: '/RevisionTransferencias',
           },
         });
       } catch (pushError) {

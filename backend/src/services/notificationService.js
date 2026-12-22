@@ -313,6 +313,7 @@ const notificarVisitaRegistrada = async (visita) => {
       tecnico: nombreTecnico,
       identificador: visita.identificador || '',
       tipoVisita: visita.tipo || 'Visita',
+    url: '/RegistroVisita',
     };
 
     const resultado = await enviarNotificacionATodos(

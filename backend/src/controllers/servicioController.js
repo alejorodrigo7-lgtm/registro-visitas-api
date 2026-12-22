@@ -420,7 +420,7 @@ exports.tomarServicio = async (req, res) => {
         await enviarNotificacionPush(tecnico._id, {
           title: '📋 Nuevo Servicio',
           body: mensajePush,
-          data: { servicioId: servicio._id.toString(), tipo: 'nuevo_servicio' },
+          data: { servicioId: servicio._id.toString(), tipo: 'nuevo_servicio', url: '/RevisionServicios' },
         });
       } catch (error) {}
     }
@@ -430,7 +430,7 @@ exports.tomarServicio = async (req, res) => {
         await enviarNotificacionPush(jefe._id, {
           title: '📋 Nuevo Servicio',
           body: mensajePush,
-          data: { servicioId: servicio._id.toString(), tipo: 'nuevo_servicio' },
+          data: { servicioId: servicio._id.toString(), tipo: 'nuevo_servicio', url: '/RevisionServicios' },
         });
       } catch (error) {}
     }
@@ -702,7 +702,7 @@ exports.ejecutarServicio = async (req, res) => {
       await enviarNotificacionPush(servicio.responsableId, {
         title: '✅ Servicio Ejecutado',
         body: `Servicio "${servicio.nombreServicio}" ejecutado`,
-        data: { servicioId: servicio._id.toString(), tipo: 'servicio_ejecutado' },
+        data: { servicioId: servicio._id.toString(), tipo: 'servicio_ejecutado', url: '/RevisionServicios' },
       });
     } catch (pushError) {}
 
@@ -763,7 +763,7 @@ exports.pendienteServicio = async (req, res) => {
         await enviarNotificacionPush(jefe._id, {
           title: '⚠️ Servicio Pendiente',
           body: mensajePush,
-          data: { servicioId: servicio._id.toString(), tipo: 'servicio_pendiente' },
+          data: { servicioId: servicio._id.toString(), tipo: 'servicio_pendiente', url: '/RevisionServicios' },
         });
       } catch (e) {}
     }
@@ -773,7 +773,7 @@ exports.pendienteServicio = async (req, res) => {
         await enviarNotificacionPush(responsable._id, {
           title: '⚠️ Servicio Pendiente',
           body: mensajePush,
-          data: { servicioId: servicio._id.toString(), tipo: 'servicio_pendiente' },
+          data: { servicioId: servicio._id.toString(), tipo: 'servicio_pendiente', url: '/RevisionServicios' },
         });
       } catch (e) {}
     }
@@ -846,7 +846,7 @@ exports.retroalimentarServicio = async (req, res) => {
       await enviarNotificacionPush(servicio.responsableId, {
         title: '✅ Servicio Retroalimentado',
         body: `Servicio "${servicio.nombreServicio}" retroalimentado`,
-        data: { servicioId: servicio._id.toString(), tipo: 'servicio_retroalimentado' },
+        data: { servicioId: servicio._id.toString(), tipo: 'servicio_retroalimentado', url: '/RevisionServicios' },
       });
     } catch (e) {}
 
