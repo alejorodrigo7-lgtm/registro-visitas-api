@@ -369,16 +369,22 @@ const AppInitializer = ({ children }) => {
         if (typeof url === 'string' && url.startsWith('/')) {
           const screenName = url.replace(/^\//, '');
           console.log('[DEEP LINK] Navegando a screen:', screenName);
-          if (navigationRef.isReady()) {
-            navigationRef.navigate(screenName);
-          } else {
-            setTimeout(() => {
+          const navegar = () => {
+            try {
               if (navigationRef.isReady()) {
                 navigationRef.navigate(screenName);
+                console.log('[DEEP LINK] Navegacion exitosa a:', screenName);
               } else {
                 console.log('[DEEP LINK] navigationRef no ready');
               }
-            }, 1000);
+            } catch (navError) {
+              console.log('[DEEP LINK] Error navegando a', screenName, ':', navError.message);
+            }
+          };
+          if (navigationRef.isReady()) {
+            navegar();
+          } else {
+            setTimeout(navegar, 1000);
           }
         } else {
           console.log('[DEEP LINK] No hay url valida en el payload');
