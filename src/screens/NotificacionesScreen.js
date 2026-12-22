@@ -14,7 +14,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { notificationService } from '../services/api';
 import { useAuth } from '../context/AuthContext';
 
-const NotificacionesScreen = () => {
+const NotificacionesScreen = ({ navigation }) => {
   const [loading, setLoading] = useState(true);
   const [refreshing, setRefreshing] = useState(false);
   const [notificaciones, setNotificaciones] = useState([]);
@@ -132,7 +132,19 @@ const NotificacionesScreen = () => {
   const renderItem = ({ item }) => (
     <TouchableOpacity
       style={[styles.notificationItem, !item.leida && styles.unread]}
-      onPress={() => !item.leida && markAsRead(item._id)}
+      onPress={() => {
+        if (!item.leida) markAsRead(item._id);
+        // Navegar al url del payload (si existe)
+        const data = item.data || item.datos || {};
+        const url = data.url;
+        if (typeof url === 'string' && url.startsWith('/')) {
+          const screenName = url.replace(/^\//, '');
+          console.log('[CAMPANITA] Navegando a:', screenName);
+          navigation.navigate(screenName);
+        } else {
+          console.log('[CAMPANITA] No hay url en el payload:', JSON.stringify(data));
+        }
+      }}
       activeOpacity={0.7}
     >
       <View style={styles.notificationIcon}>
