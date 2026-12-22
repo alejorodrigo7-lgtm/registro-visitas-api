@@ -71,6 +71,20 @@ const comprimirImagen = async (imagen) => {
 const enviarNotificacionTransferencia = async (usuarioIdCreador, titulo, mensaje, data = {}) => {
   console.log('[enviarNotificacionTransferencia] INICIO - creador:', usuarioIdCreador, 'estado:', data.estado);
   try {
+    // Agregar url por defecto segun el tipo/estado si no viene
+    if (!data.url) {
+      const tipo = data.tipo || '';
+      const estado = data.estado || '';
+      if (tipo === 'TRANSFERENCIA_DENEGADA') data.url = '/TransferenciasDenegadas';
+      else if (tipo === 'TRANSFERENCIA_RESUELTA') data.url = '/RevisionResoluciones';
+      else if (tipo === 'TRANSFERENCIA_APROBADA') data.url = '/TransferenciasDenegadas';
+      else if (tipo === 'TRANSFERENCIA_RECHAZADA') data.url = '/TransferenciasDenegadas';
+      else if (tipo === 'NUEVA_TRANSFERENCIA') data.url = '/RevisionTransferencias';
+      else if (estado === 'CONFIRMADA') data.url = '/ConfirmacionTransferencias';
+      else if (estado === 'INGRESADA') data.url = '/IngresoTransferencias';
+      else if (estado === 'SUBIDA') data.url = '/RevisionTransferencias';
+      else data.url = '/RevisionTransferencias';
+    }
     const mongoose = require('mongoose');
     if (!usuarioIdCreador || !mongoose.Types.ObjectId.isValid(usuarioIdCreador)) {
       console.error('usuarioId creador invalido:', usuarioIdCreador);
