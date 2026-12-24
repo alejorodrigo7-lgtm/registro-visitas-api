@@ -41,21 +41,21 @@ const ServiciosMenu = ({ navigation }) => {
       id: 'EjecucionServicio',
       label: '⚡ Ejecutar Servicio',
       icon: 'construct-outline',
-      show: isAdmin || isJefe || isTecnico,
+      show: isAdmin || isJefe || isTecnico || isCoordinador,
     },
     // ✅ REVISAR SERVICIOS - Admin, Jefe, Tecnico
     {
       id: 'RevisionServicios',
       label: '📊 Revisar Servicios',
       icon: 'document-text-outline',
-      show: isAdmin || isJefe || isTecnico,
+      show: isAdmin || isJefe || isTecnico || isCoordinador,
     },
     // ✅ MONSERRATH - Admin, Jefe, Tecnico
     {
       id: 'MonserrathScreen',
       label: '📋 Monserrath',
       icon: 'business-outline',
-      show: isAdmin || isJefe || isTecnico,
+      show: isAdmin || isJefe || isTecnico || isCoordinador,
     },
     // 🆕 SERVICIOS GESTIÓN - Admin, Jefe, Coordinador, Técnico
     {
