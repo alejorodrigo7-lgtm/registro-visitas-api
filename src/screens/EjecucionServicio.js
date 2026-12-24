@@ -158,7 +158,7 @@ const EjecucionServicio = ({ navigation }) => {
     try {
       console.log('📱 === CARGANDO SERVICIOS ===');
 
-      const response = await api.get('/servicios/estado/TOMADO', {
+      const response = await api.get('/servicios/mis-servicios', {
         headers: {
           'Cache-Control': 'no-cache',
           'Pragma': 'no-cache'
