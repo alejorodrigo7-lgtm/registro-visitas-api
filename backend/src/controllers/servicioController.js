@@ -1008,9 +1008,14 @@ exports.getMisServicios = async (req, res) => {
 
     const query = {
       activo: true,
-      'tecnico._id': req.user._id,
+      estado: 'TOMADO',
       createdAt: filtroFechas
     };
+
+    // Admin ve TODOS los TOMADOS; los demas solo los asignados a ellos
+    if (req.user.rol !== 'Admin') {
+      query['tecnico._id'] = req.user._id;
+    }
 
     const servicios = await Servicio.find(query)
       .select('+imagen +origen +revisadoPorGestion +tipoGestion +segundaObservacion +telefonoContacto +tipoContacto')
