@@ -1008,8 +1008,7 @@ exports.getMisServicios = async (req, res) => {
 
     const query = {
       activo: true,
-      estado: 'TOMADO',
-      createdAt: filtroFechas
+      estado: 'TOMADO'
     };
 
     // Admin ve TODOS los TOMADOS; los demas solo los asignados a ellos
