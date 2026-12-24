@@ -59,7 +59,7 @@ router.put('/:id/rechazar', authorize('Admin', 'Jefe', 'Coordinador'), servicioC
 router.get('/tecnico/:tecnicoId/tomados', authorize('Admin', 'Jefe', 'Tecnico'), servicioController.getServiciosTomadosByTecnico);
 
 // ✅ Obtener mis servicios asignados (Técnico)
-router.get('/mis-servicios', authorize('Tecnico'), servicioController.getMisServicios);
+router.get('/mis-servicios', authorize('Admin', 'Jefe', 'Coordinador', 'Tecnico'), servicioController.getMisServicios);
 
 // ✅ Eliminar servicio (Admin, Jefe)
 router.delete('/:id', authorize('Admin', 'Jefe'), servicioController.eliminarServicio);
