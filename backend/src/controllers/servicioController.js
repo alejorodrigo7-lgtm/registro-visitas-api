@@ -1004,7 +1004,7 @@ exports.getMisServicios = async (req, res) => {
   try {
     const filtroFechas = getFiltroFechas(req);
 
-    console.log(`👤 [MIS SERVICIOS] Usuario: ${req.user.email}`);
+    console.log(`👤 [MIS SERVICIOS] Usuario: ${req.user.email}, Rol: ${req.user.rol}`);
 
     const query = {
       activo: true,
@@ -1016,6 +1016,7 @@ exports.getMisServicios = async (req, res) => {
     if (req.user.rol !== 'Admin') {
       query['tecnico._id'] = req.user._id;
     }
+    console.log('[MIS SERVICIOS] Query:', JSON.stringify(query));
 
     const servicios = await Servicio.find(query)
       .select('+imagen +origen +revisadoPorGestion +tipoGestion +segundaObservacion +telefonoContacto +tipoContacto')
