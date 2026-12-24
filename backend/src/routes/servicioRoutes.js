@@ -31,6 +31,8 @@ router.get('/diagnostico-estados', require('../middleware/auth').protect, requir
 
 router.post('/reparar-activo', require('../middleware/auth').protect, require('../middleware/auth').authorize('Admin'), servicioController.repararActivo);
 
+router.get('/mis-servicios', authorize('Admin', 'Jefe', 'Coordinador', 'Tecnico'), servicioController.getMisServicios);
+
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), servicioController.getServicio);
 
 // ============================================
@@ -59,8 +61,6 @@ router.put('/:id/rechazar', authorize('Admin', 'Jefe', 'Coordinador'), servicioC
 router.get('/tecnico/:tecnicoId/tomados', authorize('Admin', 'Jefe', 'Tecnico'), servicioController.getServiciosTomadosByTecnico);
 
 // ✅ Obtener mis servicios asignados (Técnico)
-router.get('/mis-servicios', authorize('Admin', 'Jefe', 'Coordinador', 'Tecnico'), servicioController.getMisServicios);
-
 // ✅ Eliminar servicio (Admin, Jefe)
 router.delete('/:id', authorize('Admin', 'Jefe'), servicioController.eliminarServicio);
 
