@@ -179,8 +179,8 @@ exports.generarPDF = async (req, res) => {
 
     const cortarLinea = (texto, max = ancho) => {
       const str = String(texto || '');
-      // Para el nombre del cliente, cortar por palabras (no por caracteres)
-      if (str.startsWith('Cliente:')) {
+      // Para el nombre del cliente y la direccion, cortar por palabras (no por caracteres)
+      if (str.startsWith('Cliente:') || str.startsWith('CLL')) {
         const palabras = str.split(' ');
         const lineas = [];
         let lineaActual = '';
@@ -213,7 +213,10 @@ exports.generarPDF = async (req, res) => {
     const escribir = (texto, opciones = {}) => {
       const partes = cortarLinea(texto);
       partes.forEach(parte => {
-        doc.text(parte, 4, y, { width: anchoPagina - 4, align: opciones.align || 'left', lineBreak: false });
+        const align = opciones.align || 'left';
+        const x = align === 'center' ? 0 : 4;
+        const width = align === 'center' ? anchoPagina : anchoPagina - 8;
+        doc.text(parte, x, y, { width, align, lineBreak: false });
         y += 11;
       });
     };
