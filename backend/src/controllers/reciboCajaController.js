@@ -165,7 +165,7 @@ exports.generarPDF = async (req, res) => {
     doc.pipe(res);
 
     // Usar Courier (monoespaciado) para alinear con padLinea
-    doc.font('Courier-Bold').fontSize(9);
+    doc.font('Courier-Bold').fontSize(7);
 
     const ancho = 32;
     const padLinea = (izq, der) => {
