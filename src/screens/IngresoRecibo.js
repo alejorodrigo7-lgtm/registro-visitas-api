@@ -44,7 +44,7 @@ const IngresoRecibo = ({ navigation }) => {
     }
     setBuscandoCliente(true);
     try {
-      const resp = await api.get('/recibo-impresion/buscar-cliente?q=' + encodeURIComponent(texto.trim()));
+      const resp = await api.get('/recibos-impresion/buscar-cliente?q=' + encodeURIComponent(texto.trim()));
       setResultadosCliente(resp.data.data || []);
     } catch (e) {
       console.log('Error buscando cliente:', e.message);
