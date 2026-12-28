@@ -166,7 +166,7 @@ exports.generarPDF = async (req, res) => {
     doc.pipe(res);
 
     // Fuente monoespaciada
-    doc.font('Courier').fontSize(8);
+    doc.font('Helvetica').fontSize(10);
 
     const ancho = 42;
     const padLinea = (izq, der) => {
