@@ -199,6 +199,7 @@ app.get('/api/clientes/todos', protect, async (req, res) => {
 // RUTAS DE LA API
 // ============================================
 app.use('/api/auth', authRoutes);
+app.use('/api/recibos-caja', require('./routes/reciboCajaRoutes'));
 app.use('/api/transferencias', transferenciaRoutes);
 app.use('/api/servicios', servicioRoutes);
 app.use('/api/cajas', cajaRoutes);

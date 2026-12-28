@@ -7,7 +7,7 @@ const productoReciboSchema = new mongoose.Schema({
 }, { _id: false });
 
 const reciboImpresionSchema = new mongoose.Schema({
-  numeroRC: { type: String, required: true, unique: true, index: true },
+  numeroRC: { type: Number, required: true, unique: true, index: true },
   clienteNombre: { type: String, required: true },
   clienteCedula: { type: String, required: true, index: true },
   clienteDireccion: { type: String, default: '' },
@@ -27,6 +27,11 @@ const reciboImpresionSchema = new mongoose.Schema({
     default: 'EFECTIVO COBRADOR',
   },
   digitadorUsuarioId: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
+  estado: { type: String, enum: ['POR_DIGITAR', 'DIGITADO'], default: 'POR_DIGITAR', index: true },
+  creadoPor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  digitadoPor: { type: mongoose.Schema.Types.ObjectId, ref: 'User' },
+  digitadoPorNombre: { type: String, default: '' },
+  fechaDigitado: { type: Date },
   digitadorNombre: { type: String, required: true },
   digitadorRol: { type: String, required: true },
   createdAt: { type: Date, default: Date.now },
