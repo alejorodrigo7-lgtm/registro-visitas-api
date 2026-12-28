@@ -56,6 +56,11 @@ import IngresoTransferencias from './src/screens/IngresoTransferencias';
 import RevisionTransferencias from './src/screens/RevisionTransferencias';
 // âœ… NUEVA: TRANSFERENCIAS DENEGADAS
 import TransferenciasDenegadas from './src/screens/TransferenciasDenegadas';
+import RecibosCajaMenu from './src/screens/RecibosCajaMenu';
+import IngresoRecibo from './src/screens/IngresoRecibo';
+import RecibosPorDigitar from './src/screens/RecibosPorDigitar';
+import RecibosDigitados from './src/screens/RecibosDigitados';
+import RevisionRecibos from './src/screens/RevisionRecibos';
 import RevisionResoluciones from './src/screens/RevisionResoluciones';
 
 // Servicios
@@ -244,6 +249,11 @@ const ThemedNavigation = () => {
         
         {/* ðŸ†• NUEVA PANTALLA: TRANSFERENCIAS DENEGADAS */}
         <Stack.Screen name="TransferenciasDenegadas" component={TransferenciasDenegadas} options={{ title: 'âŒ Transferencias Denegadas' }} />
+        <Stack.Screen name="RecibosCajaMenu" component={RecibosCajaMenu} options={{ title: 'Recibos de Caja' }} />
+        <Stack.Screen name="IngresoRecibo" component={IngresoRecibo} options={{ title: 'Ingresar Recibo' }} />
+        <Stack.Screen name="RecibosPorDigitar" component={RecibosPorDigitar} options={{ title: 'Recibos por Digitar' }} />
+        <Stack.Screen name="RecibosDigitados" component={RecibosDigitados} options={{ title: 'Recibos Digitados' }} />
+        <Stack.Screen name="RevisionRecibos" component={RevisionRecibos} options={{ title: 'Revisión de Servicios' }} />
         <Stack.Screen name="RevisionResoluciones" component={RevisionResoluciones} options={{ title: 'Revisión Resoluciones' }} />
 
         <Stack.Screen name="ServiciosMenu" component={ServiciosMenu} options={{ title: 'Servicios' }} />
