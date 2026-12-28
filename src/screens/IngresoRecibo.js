@@ -4,17 +4,18 @@ import {
   ScrollView, Alert, ActivityIndicator,
 } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
-import { useAuth } from '../context/AuthContext';
+import { Picker } from '@react-native-picker/picker';
 import api from '../services/api';
 
 const IngresoRecibo = ({ navigation }) => {
-  const { user } = useAuth();
   const [loading, setLoading] = useState(false);
   const [siguienteRC, setSiguienteRC] = useState('');
-  const [cliente, setCliente] = useState({ nombre: '', cedula: '', direccion: '' });
-  const [productos, setProductos] = useState([{ producto: '', valor: '' }]);
+  const [fecha] = useState(new Date().toISOString().split('T')[0]);
+  const [cedula, setCedula] = useState('');
+  const [cliente, setCliente] = useState({ nombre: '', direccion: '' });
+  const [productos, setProductos] = useState([{ tipo: 'INTERNET', codigo: '', valor: '' }]);
   const [formaPago, setFormaPago] = useState('EFECTIVO COBRADOR');
-  const [fecha, setFecha] = useState(new Date().toISOString().split('T')[0]);
+  const [buscandoCliente, setBuscandoCliente] = useState(false);
 
   const subtotal = productos.reduce((acc, p) => acc + (parseFloat(p.valor) || 0), 0);
   const total = subtotal;
@@ -33,8 +34,28 @@ const IngresoRecibo = ({ navigation }) => {
     }
   };
 
+  const buscarClientePorCedula = async (cedulaInput) => {
+    if (!cedulaInput || cedulaInput.length < 5) return;
+    setBuscandoCliente(true);
+    try {
+      const resp = await api.get('/recibo-impresion/cliente/' + cedulaInput.trim());
+      if (resp.data.success && resp.data.data) {
+        setCliente({
+          nombre: resp.data.data.nombre || '',
+          direccion: resp.data.data.direccion || '',
+        });
+      }
+    } catch (e) {
+      if (e.response?.status === 404) {
+        setCliente({ nombre: '', direccion: '' });
+      }
+    } finally {
+      setBuscandoCliente(false);
+    }
+  };
+
   const agregarProducto = () => {
-    setProductos([...productos, { producto: '', valor: '' }]);
+    setProductos([...productos, { tipo: 'INTERNET', codigo: '', valor: '' }]);
   };
 
   const actualizarProducto = (index, campo, valor) => {
@@ -49,12 +70,12 @@ const IngresoRecibo = ({ navigation }) => {
   };
 
   const guardarRecibo = async () => {
-    if (!cliente.nombre || !cliente.cedula) {
-      Alert.alert('Error', 'Cliente y cédula son obligatorios');
+    if (!cedula || !cliente.nombre) {
+      Alert.alert('Error', 'Cedula y nombre del cliente son obligatorios');
       return;
     }
-    if (productos.some(p => !p.producto || !p.valor)) {
-      Alert.alert('Error', 'Todos los productos deben tener nombre y valor');
+    if (productos.some(p => !p.valor)) {
+      Alert.alert('Error', 'Todos los productos deben tener valor');
       return;
     }
     setLoading(true);
@@ -62,10 +83,14 @@ const IngresoRecibo = ({ navigation }) => {
       await api.post('/recibos-caja', {
         numeroRC: Number(siguienteRC),
         clienteNombre: cliente.nombre,
-        clienteCedula: cliente.cedula,
+        clienteCedula: cedula.trim(),
         clienteDireccion: cliente.direccion,
         fecha,
-        productos: productos.map(p => ({ producto: p.producto, valor: parseFloat(p.valor) })),
+        productos: productos.map(p => ({
+          tipo: p.tipo,
+          codigo: p.codigo || '',
+          valor: parseFloat(p.valor),
+        })),
         subtotal,
         total,
         formaPago,
@@ -101,39 +126,71 @@ const IngresoRecibo = ({ navigation }) => {
         <Text style={styles.label}>RC Coordinador Nro.</Text>
         <TextInput style={styles.input} value={siguienteRC} editable={false} />
 
-        <Text style={styles.label}>Fecha</Text>
-        <TextInput style={styles.input} value={fecha} onChangeText={setFecha} placeholder="YYYY-MM-DD" />
+        <Text style={styles.label}>Fecha (automática)</Text>
+        <TextInput style={styles.input} value={fecha} editable={false} />
 
-        <Text style={styles.label}>Cliente</Text>
-        <TextInput style={styles.input} value={cliente.nombre} onChangeText={(t) => setCliente({ ...cliente, nombre: t })} placeholder="Nombre del cliente" />
+        <Text style={styles.label}>Cédula del cliente</Text>
+        <TextInput
+          style={styles.input}
+          value={cedula}
+          onChangeText={(t) => {
+            setCedula(t);
+            if (t.length >= 5) buscarClientePorCedula(t);
+          }}
+          placeholder="Ingrese la cédula"
+          keyboardType="numeric"
+        />
+        {buscandoCliente && <ActivityIndicator size="small" color="#6C5CE7" />}
 
-        <Text style={styles.label}>Cédula</Text>
-        <TextInput style={styles.input} value={cliente.cedula} onChangeText={(t) => setCliente({ ...cliente, cedula: t })} placeholder="Cédula" />
+        <Text style={styles.label}>Nombre del cliente {cliente.nombre ? '(autocompletado)' : '(manual)'}</Text>
+        <TextInput
+          style={styles.input}
+          value={cliente.nombre}
+          onChangeText={(t) => setCliente({ ...cliente, nombre: t })}
+          placeholder="Nombre del cliente"
+        />
 
-        <Text style={styles.label}>Dirección</Text>
-        <TextInput style={styles.input} value={cliente.direccion} onChangeText={(t) => setCliente({ ...cliente, direccion: t })} placeholder="Dirección" />
+        <Text style={styles.label}>Dirección {cliente.direccion ? '(autocompletado)' : '(manual)'}</Text>
+        <TextInput
+          style={styles.input}
+          value={cliente.direccion}
+          onChangeText={(t) => setCliente({ ...cliente, direccion: t })}
+          placeholder="Dirección"
+        />
 
         <Text style={styles.sectionTitle}>Productos</Text>
         {productos.map((p, index) => (
-          <View key={index} style={styles.productoRow}>
+          <View key={index} style={styles.productoBlock}>
+            <View style={styles.productoRow}>
+              <View style={styles.pickerContainer}>
+                <Picker
+                  selectedValue={p.tipo}
+                  onValueChange={(v) => actualizarProducto(index, 'tipo', v)}
+                  style={styles.picker}
+                >
+                  <Picker.Item label="INTERNET" value="INTERNET" />
+                  <Picker.Item label="TV" value="TELEVISION" />
+                </Picker>
+              </View>
+              <TextInput
+                style={[styles.input, { flex: 1, marginLeft: 8 }]}
+                value={p.valor}
+                onChangeText={(t) => actualizarProducto(index, 'valor', t)}
+                placeholder="Valor"
+                keyboardType="numeric"
+              />
+              {productos.length > 1 && (
+                <TouchableOpacity onPress={() => eliminarProducto(index)} style={styles.deleteBtn}>
+                  <Ionicons name="close-circle" size={24} color="#E17055" />
+                </TouchableOpacity>
+              )}
+            </View>
             <TextInput
-              style={[styles.input, { flex: 2, marginRight: 8 }]}
-              value={p.producto}
-              onChangeText={(t) => actualizarProducto(index, 'producto', t)}
-              placeholder="Producto"
+              style={[styles.input, { marginTop: 4 }]}
+              value={p.codigo}
+              onChangeText={(t) => actualizarProducto(index, 'codigo', t)}
+              placeholder="Código (opcional)"
             />
-            <TextInput
-              style={[styles.input, { flex: 1 }]}
-              value={p.valor}
-              onChangeText={(t) => actualizarProducto(index, 'valor', t)}
-              placeholder="Valor"
-              keyboardType="numeric"
-            />
-            {productos.length > 1 && (
-              <TouchableOpacity onPress={() => eliminarProducto(index)} style={styles.deleteBtn}>
-                <Ionicons name="close-circle" size={24} color="#E17055" />
-              </TouchableOpacity>
-            )}
           </View>
         ))}
         <TouchableOpacity style={styles.addBtn} onPress={agregarProducto}>
@@ -174,7 +231,12 @@ const styles = StyleSheet.create({
     marginTop: 4, fontSize: 14, backgroundColor: '#FFF',
   },
   sectionTitle: { fontSize: 16, fontWeight: 'bold', color: '#2D3436', marginTop: 20, marginBottom: 8 },
-  productoRow: { flexDirection: 'row', alignItems: 'center', marginBottom: 8 },
+  productoBlock: { marginBottom: 12, backgroundColor: '#FFF', padding: 10, borderRadius: 10 },
+  productoRow: { flexDirection: 'row', alignItems: 'center' },
+  pickerContainer: {
+    flex: 1, borderWidth: 1, borderColor: '#DDD', borderRadius: 8, overflow: 'hidden',
+  },
+  picker: { height: 50, width: '100%' },
   deleteBtn: { marginLeft: 8 },
   addBtn: { flexDirection: 'row', alignItems: 'center', marginTop: 8 },
   addBtnText: { color: '#6C5CE7', fontWeight: 'bold', marginLeft: 6 },
