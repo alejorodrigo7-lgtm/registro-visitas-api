@@ -207,7 +207,7 @@ exports.generarPDF = async (req, res) => {
       return partes;
     };
 
-    const fecha = recibo.fecha ? new Date(recibo.fecha).toLocaleDateString('es-ES') : new Date().toLocaleDateString('es-ES');
+    const fecha = recibo.fecha ? new Date(recibo.fecha).toLocaleDateString('es-ES', { timeZone: 'America/Guayaquil' }) : new Date().toLocaleDateString('es-ES', { timeZone: 'America/Guayaquil' });
 
     let y = 8;
     const escribir = (texto, opciones = {}) => {
