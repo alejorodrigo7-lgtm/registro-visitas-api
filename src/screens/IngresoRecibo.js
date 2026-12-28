@@ -15,6 +15,8 @@ const IngresoRecibo = ({ navigation }) => {
   const [cliente, setCliente] = useState({ nombre: '', direccion: '' });
   const [productos, setProductos] = useState([{ tipo: 'INTERNET', codigo: '', valor: '' }]);
   const [formaPago, setFormaPago] = useState('EFECTIVO COBRADOR');
+  const [busquedaCliente, setBusquedaCliente] = useState('');
+  const [resultadosCliente, setResultadosCliente] = useState([]);
   const [buscandoCliente, setBuscandoCliente] = useState(false);
 
   const subtotal = productos.reduce((acc, p) => acc + (parseFloat(p.valor) || 0), 0);
@@ -34,24 +36,31 @@ const IngresoRecibo = ({ navigation }) => {
     }
   };
 
-  const buscarClientePorCedula = async (cedulaInput) => {
-    if (!cedulaInput || cedulaInput.length < 5) return;
+  const buscarCliente = async (texto) => {
+    setBusquedaCliente(texto);
+    if (!texto || texto.trim().length < 2) {
+      setResultadosCliente([]);
+      return;
+    }
     setBuscandoCliente(true);
     try {
-      const resp = await api.get('/recibo-impresion/cliente/' + cedulaInput.trim());
-      if (resp.data.success && resp.data.data) {
-        setCliente({
-          nombre: resp.data.data.nombre || '',
-          direccion: resp.data.data.direccion || '',
-        });
-      }
+      const resp = await api.get('/recibo-impresion/buscar-cliente?q=' + encodeURIComponent(texto.trim()));
+      setResultadosCliente(resp.data.data || []);
     } catch (e) {
-      if (e.response?.status === 404) {
-        setCliente({ nombre: '', direccion: '' });
-      }
+      console.log('Error buscando cliente:', e.message);
+      setResultadosCliente([]);
     } finally {
       setBuscandoCliente(false);
     }
+  };
+
+  const seleccionarCliente = (c) => {
+    setCliente({
+      nombre: c.nombre || '',
+      direccion: c.direccion || '',
+    });
+    setResultadosCliente([]);
+    setBusquedaCliente('');
   };
 
   const agregarProducto = () => {
@@ -129,20 +138,39 @@ const IngresoRecibo = ({ navigation }) => {
         <Text style={styles.label}>Fecha (automática)</Text>
         <TextInput style={styles.input} value={fecha} editable={false} />
 
-        <Text style={styles.label}>Cédula del cliente</Text>
+        <Text style={styles.label}>Cédula del cliente (manual)</Text>
         <TextInput
           style={styles.input}
           value={cedula}
-          onChangeText={(t) => {
-            setCedula(t);
-            if (t.length >= 5) buscarClientePorCedula(t);
-          }}
+          onChangeText={setCedula}
           placeholder="Ingrese la cédula"
           keyboardType="numeric"
         />
-        {buscandoCliente && <ActivityIndicator size="small" color="#6C5CE7" />}
 
-        <Text style={styles.label}>Nombre del cliente {cliente.nombre ? '(autocompletado)' : '(manual)'}</Text>
+        <Text style={styles.label}>Buscar cliente (nombre o código)</Text>
+        <TextInput
+          style={styles.input}
+          value={busquedaCliente}
+          onChangeText={buscarCliente}
+          placeholder="Escriba nombre o identificador..."
+        />
+        {buscandoCliente && <ActivityIndicator size="small" color="#6C5CE7" />}
+        {resultadosCliente.length > 0 && (
+          <View style={styles.resultadosBox}>
+            {resultadosCliente.map((c) => (
+              <TouchableOpacity
+                key={c._id}
+                style={styles.resultadoItem}
+                onPress={() => seleccionarCliente(c)}
+              >
+                <Text style={styles.resultadoNombre}>{c.nombre}</Text>
+                <Text style={styles.resultadoInfo}>{c.identificador} - {c.direccion}</Text>
+              </TouchableOpacity>
+            ))}
+          </View>
+        )}
+
+        <Text style={styles.label}>Nombre del cliente</Text>
         <TextInput
           style={styles.input}
           value={cliente.nombre}
@@ -150,7 +178,7 @@ const IngresoRecibo = ({ navigation }) => {
           placeholder="Nombre del cliente"
         />
 
-        <Text style={styles.label}>Dirección {cliente.direccion ? '(autocompletado)' : '(manual)'}</Text>
+        <Text style={styles.label}>Dirección</Text>
         <TextInput
           style={styles.input}
           value={cliente.direccion}
@@ -250,6 +278,15 @@ const styles = StyleSheet.create({
     backgroundColor: '#00B894', padding: 14, borderRadius: 10, marginTop: 20,
   },
   guardarBtnText: { color: '#FFF', fontWeight: 'bold', marginLeft: 8, fontSize: 16 },
+  resultadosBox: {
+    backgroundColor: '#FFF', borderWidth: 1, borderColor: '#DDD',
+    borderRadius: 8, marginTop: 4, maxHeight: 200,
+  },
+  resultadoItem: {
+    padding: 10, borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+  },
+  resultadoNombre: { fontSize: 14, fontWeight: 'bold', color: '#2D3436' },
+  resultadoInfo: { fontSize: 12, color: '#636E72', marginTop: 2 },
 });
 
 export default IngresoRecibo;
