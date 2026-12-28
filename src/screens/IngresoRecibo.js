@@ -79,12 +79,24 @@ const IngresoRecibo = ({ navigation }) => {
   };
 
   const guardarRecibo = async () => {
-    if (!cedula || !cliente.nombre) {
-      Alert.alert('Error', 'Cedula y nombre del cliente son obligatorios');
+    if (!cedula || !cedula.trim()) {
+      Alert.alert('Error', 'La cédula es obligatoria');
       return;
     }
-    if (productos.some(p => !p.valor)) {
+    if (!cliente.nombre || !cliente.nombre.trim()) {
+      Alert.alert('Error', 'El nombre del cliente es obligatorio');
+      return;
+    }
+    if (!cliente.direccion || !cliente.direccion.trim()) {
+      Alert.alert('Error', 'La dirección es obligatoria');
+      return;
+    }
+    if (productos.some(p => !p.valor || !p.valor.trim())) {
       Alert.alert('Error', 'Todos los productos deben tener valor');
+      return;
+    }
+    if (!formaPago || !formaPago.trim()) {
+      Alert.alert('Error', 'La forma de pago es obligatoria');
       return;
     }
     setLoading(true);
@@ -97,7 +109,7 @@ const IngresoRecibo = ({ navigation }) => {
         fecha,
         productos: productos.map(p => ({
           tipo: p.tipo,
-          codigo: p.codigo || '',
+          codigo: '',
           valor: parseFloat(p.valor),
         })),
         subtotal,
@@ -220,12 +232,7 @@ const IngresoRecibo = ({ navigation }) => {
                 </TouchableOpacity>
               )}
             </View>
-            <TextInput
-              style={[styles.input, { marginTop: 4 }]}
-              value={p.codigo}
-              onChangeText={(t) => actualizarProducto(index, 'codigo', t)}
-              placeholder="Código (opcional)"
-            />
+
           </View>
         ))}
         <TouchableOpacity style={styles.addBtn} onPress={agregarProducto}>
