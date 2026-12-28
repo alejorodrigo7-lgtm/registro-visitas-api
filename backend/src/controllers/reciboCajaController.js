@@ -154,7 +154,7 @@ exports.generarPDF = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Recibo no encontrado' });
     }
 
-    const anchoPagina = 226.77; // 80mm en pt
+    const anchoPagina = 164; // 58mm en pt
     const doc = new PDFDocument({
       size: [anchoPagina, 600],
       margin: 4,
@@ -167,7 +167,7 @@ exports.generarPDF = async (req, res) => {
     // Usar Courier (monoespaciado) para alinear con padLinea
     doc.font('Courier-Bold').fontSize(9);
 
-    const ancho = 34;
+    const ancho = 32;
     const padLinea = (izq, der) => {
       const izqStr = String(izq || '');
       const derStr = String(der || '');
@@ -179,8 +179,8 @@ exports.generarPDF = async (req, res) => {
 
     const cortarLinea = (texto, max = ancho) => {
       const str = String(texto || '');
-      // Para el nombre del cliente y la direccion, cortar por palabras (no por caracteres)
-      if (str.startsWith('Cliente:') || str.startsWith('CLL')) {
+      // Para el nombre del cliente, la direccion y el header, cortar por palabras
+      if (str.startsWith('Cliente:') || str.startsWith('CLL') || str.startsWith('TELECOMUNICACIONES') || str.startsWith('RUC.') || str.startsWith('C - QUITO') || str.startsWith('2591640')) {
         const palabras = str.split(' ');
         const lineas = [];
         let lineaActual = '';
