@@ -1,5 +1,61 @@
 const ReciboImpresion = require('../models/ReciboImpresion');
 const User = require('../models/User');
+const Notificacion = require('../models/Notificacion');
+const pushService = require('../services/pushService');
+
+// ============================================
+// HELPER: NOTIFICAR A ADMIN/JEFE (campanita + push)
+// ============================================
+const notificarAdminJefe = async (titulo, mensaje, datos = {}) => {
+  try {
+    const usuarios = await User.find({ activo: true, rol: { $in: ['Admin', 'Jefe'] } });
+    for (const u of usuarios) {
+      try {
+        await Notificacion.create({
+          titulo,
+          mensaje,
+          tipo: 'RECIBO',
+          usuario: u._id,
+          destinatario: u._id,
+          datos: { ...datos, url: '/RecibosPorDigitar' },
+        });
+        await pushService.enviarNotificacionPush(u._id, {
+          title: titulo,
+          body: mensaje,
+          data: { ...datos, url: '/RecibosPorDigitar', tipo: 'RECIBO' },
+        });
+      } catch (err) {
+        console.error('Error notificando a', u.email, ':', err.message);
+      }
+    }
+  } catch (error) {
+    console.error('Error notificarAdminJefe:', error.message);
+  }
+};
+
+// ============================================
+// HELPER: NOTIFICAR AL CREADOR (campanita + push)
+// ============================================
+const notificarCreador = async (usuarioId, titulo, mensaje, datos = {}) => {
+  try {
+    if (!usuarioId) return;
+    await Notificacion.create({
+      titulo,
+      mensaje,
+      tipo: 'RECIBO',
+      usuario: usuarioId,
+      destinatario: usuarioId,
+      datos: { ...datos, url: '/RecibosDigitados' },
+    });
+    await pushService.enviarNotificacionPush(usuarioId, {
+      title: titulo,
+      body: mensaje,
+      data: { ...datos, url: '/RecibosDigitados', tipo: 'RECIBO' },
+    });
+  } catch (error) {
+    console.error('Error notificarCreador:', error.message);
+  }
+};
 
 // ============================================
 // SIGUIENTE NUMERO RC (global, empieza en 1339396)
@@ -69,6 +125,13 @@ exports.crearRecibo = async (req, res) => {
 
     await recibo.save();
 
+    // Notificar a Admin/Jefe (campanita + push)
+    await notificarAdminJefe(
+      'Nuevo Recibo de Caja',
+      'RC ' + recibo.numeroRC + ' de ' + recibo.clienteNombre + ' por $ ' + (recibo.total || 0).toFixed(2),
+      { reciboId: recibo._id.toString(), numeroRC: recibo.numeroRC, cliente: recibo.clienteNombre, total: recibo.total }
+    );
+
     res.status(201).json({
       success: true,
       message: 'Recibo creado correctamente',
@@ -133,6 +196,14 @@ exports.digitarRecibo = async (req, res) => {
     recibo.digitadoPorNombre = req.user.nombre || req.user.email;
     recibo.fechaDigitado = new Date();
     await recibo.save();
+
+    // Notificar al creador (campanita + push)
+    await notificarCreador(
+      recibo.creadoPor || recibo.digitadorUsuarioId,
+      'Recibo Digitado',
+      'RC ' + recibo.numeroRC + ' de ' + recibo.clienteNombre + ' fue digitado',
+      { reciboId: recibo._id.toString(), numeroRC: recibo.numeroRC, cliente: recibo.clienteNombre }
+    );
 
     res.json({ success: true, message: 'Recibo digitado correctamente', data: recibo });
   } catch (error) {
