@@ -154,10 +154,9 @@ exports.generarPDF = async (req, res) => {
       return res.status(404).json({ success: false, message: 'Recibo no encontrado' });
     }
 
-    // 80mm de ancho = 226.77pt; alto variable (empezamos con 500pt y crece)
-    const anchoPagina = 226.77;
+    const anchoPagina = 226.77; // 80mm en pt
     const doc = new PDFDocument({
-      size: [anchoPagina, 500],
+      size: [anchoPagina, 600],
       margin: 8,
     });
 
@@ -165,8 +164,8 @@ exports.generarPDF = async (req, res) => {
     res.setHeader('Content-Disposition', 'attachment; filename=recibo-' + recibo.numeroRC + '.pdf');
     doc.pipe(res);
 
-    // Fuente monoespaciada
-    doc.font('Helvetica').fontSize(10);
+    // Usar Courier (monoespaciado) para alinear con padLinea
+    doc.font('Courier').fontSize(9);
 
     const ancho = 42;
     const padLinea = (izq, der) => {
@@ -176,51 +175,63 @@ exports.generarPDF = async (req, res) => {
       return izqStr + ' '.repeat(espacios) + derStr;
     };
     const lineaGuiones = () => '-'.repeat(ancho);
+    const lineaIguales = () => '='.repeat(ancho);
+
+    const cortarLinea = (texto, max = ancho) => {
+      const str = String(texto || '');
+      if (str.length <= max) return [str];
+      const partes = [];
+      for (let i = 0; i < str.length; i += max) {
+        partes.push(str.substring(i, i + max));
+      }
+      return partes;
+    };
 
     const fecha = recibo.fecha ? new Date(recibo.fecha).toLocaleDateString('es-ES') : new Date().toLocaleDateString('es-ES');
 
-    const lineas = [
-      'TELECOMUNICACIONES LA RED S.A.',
-      'RUC. 1792554136001 Regimen Simplificado',
-      'C - QUITO',
-      '2591640',
-      lineaGuiones(),
-      'RC COORDINADOR Nro. ' + (recibo.numeroRC || ''),
-      'Fecha: ' + fecha,
-      lineaGuiones(),
-      'RECIBO DE CAJA ECUADOR',
-      lineaGuiones(),
-      'Cliente: ' + (recibo.clienteNombre || ''),
-      'C (CEDULA): # ' + (recibo.clienteCedula || ''),
-      (recibo.clienteDireccion || ''),
-      lineaGuiones(),
-      padLinea('Producto', 'Valor'),
-      lineaGuiones(),
-    ];
+    let y = 20;
+    const escribir = (texto, opciones = {}) => {
+      const partes = cortarLinea(texto);
+      partes.forEach(parte => {
+        doc.text(parte, 8, y, { width: anchoPagina - 16, align: opciones.align || 'left', lineBreak: false });
+        y += 11;
+      });
+    };
+
+    // Header centrado
+    escribir('TELECOMUNICACIONES LA RED S.A.', { align: 'center' });
+    escribir('RUC. 1792554136001 Regimen Simplificado', { align: 'center' });
+    escribir('C - QUITO', { align: 'center' });
+    escribir('2591640', { align: 'center' });
+
+    escribir(lineaGuiones());
+    escribir('RC COORDINADOR Nro. ' + (recibo.numeroRC || ''));
+    escribir('Fecha: ' + fecha);
+    escribir(lineaGuiones());
+    escribir('RECIBO DE CAJA ECUADOR');
+    escribir(lineaGuiones());
+    escribir('Cliente: ' + (recibo.clienteNombre || ''));
+    escribir('C (CEDULA): # ' + (recibo.clienteCedula || ''));
+    escribir(recibo.clienteDireccion || '');
+    escribir(lineaGuiones());
+    escribir(padLinea('Producto', 'Valor'));
+    escribir(lineaGuiones());
 
     (recibo.productos || []).forEach(p => {
       const nombre = p.tipo === 'TELEVISION' ? 'TELEVISION' : 'INTERNET';
       const etiqueta = nombre + (p.codigo ? ' ' + p.codigo : '');
       const valor = '$ ' + Number(p.valor || 0).toFixed(2);
-      lineas.push(padLinea(etiqueta, valor));
+      escribir(padLinea(etiqueta, valor));
     });
 
-    lineas.push(lineaGuiones());
-    lineas.push(padLinea('SUBTOTAL:', '$ ' + Number(recibo.subtotal || 0).toFixed(2)));
-    lineas.push(padLinea('TOTAL A PAGAR:', '$ ' + Number(recibo.total || 0).toFixed(2)));
-    lineas.push(lineaGuiones());
-    lineas.push('Forma Pago: ' + (recibo.formaPago || 'EFECTIVO COBRADOR'));
-    lineas.push(lineaGuiones());
-    lineas.push('Digitador: ' + (recibo.digitadorNombre || '') + ' - ' + (recibo.digitadorRol || ''));
-    lineas.push(lineaGuiones());
-    lineas.push('Revise su factura en este link:');
-    lineas.push('https://cableunion.comprobantes-electronicos.com');
-
-    let y = 20;
-    lineas.forEach(linea => {
-      doc.text(linea, 8, y, { width: anchoPagina - 16, align: 'left' });
-      y += 11;
-    });
+    escribir(lineaGuiones());
+    escribir(padLinea('SUBTOTAL:', '$ ' + Number(recibo.subtotal || 0).toFixed(2)));
+    escribir(padLinea('TOTAL A PAGAR:', '$ ' + Number(recibo.total || 0).toFixed(2)));
+    escribir(lineaGuiones());
+    escribir('Forma Pago: ' + (recibo.formaPago || 'EFECTIVO COBRADOR'));
+    escribir(lineaGuiones());
+    escribir('Digitador: ' + (recibo.digitadorNombre || ''));
+    escribir(lineaGuiones());
 
     doc.end();
   } catch (error) {
