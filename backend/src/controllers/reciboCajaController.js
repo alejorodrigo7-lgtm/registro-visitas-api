@@ -209,7 +209,7 @@ exports.generarPDF = async (req, res) => {
 
     const fecha = recibo.fecha ? new Date(recibo.fecha).toLocaleDateString('es-ES') : new Date().toLocaleDateString('es-ES');
 
-    let y = 20;
+    let y = 8;
     const escribir = (texto, opciones = {}) => {
       const partes = cortarLinea(texto);
       partes.forEach(parte => {
@@ -217,7 +217,7 @@ exports.generarPDF = async (req, res) => {
         const x = align === 'center' ? 0 : 4;
         const width = align === 'center' ? anchoPagina : anchoPagina - 8;
         doc.text(parte, x, y, { width, align, lineBreak: false });
-        y += 11;
+        y += 12;
       });
     };
 
