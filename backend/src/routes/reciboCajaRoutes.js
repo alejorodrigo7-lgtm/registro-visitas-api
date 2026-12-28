@@ -18,6 +18,7 @@ router.post('/', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController
 router.get('/', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.getRecibos);
 
 // Obtener un recibo
+router.get('/:id/pdf', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.generarPDF);
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.getRecibo);
 
 // Digitar recibo (Admin, Jefe)
