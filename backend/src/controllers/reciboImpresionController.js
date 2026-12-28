@@ -186,3 +186,29 @@ exports.listar = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+// ============================================
+// BUSCAR CLIENTE POR NOMBRE O IDENTIFICADOR
+// ============================================
+exports.buscarCliente = async (req, res) => {
+  try {
+    const { q } = req.query;
+    if (!q || q.trim().length < 2) {
+      return res.json({ success: true, data: [] });
+    }
+    const regex = new RegExp(q.trim(), 'i');
+    const clientes = await Cliente.find({
+      $or: [
+        { nombre: regex },
+        { identificador: regex },
+      ],
+    })
+      .limit(20)
+      .select('nombre identificador direccion telefono')
+      .lean();
+    res.json({ success: true, data: clientes });
+  } catch (error) {
+    console.error('Error buscarCliente:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
