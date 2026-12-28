@@ -165,9 +165,9 @@ exports.generarPDF = async (req, res) => {
     doc.pipe(res);
 
     // Usar Courier (monoespaciado) para alinear con padLinea
-    doc.font('Courier-Bold').fontSize(8);
+    doc.font('Courier-Bold').fontSize(7);
 
-    const ancho = 42;
+    const ancho = 38;
     const padLinea = (izq, der) => {
       const izqStr = String(izq || '');
       const derStr = String(der || '');
@@ -179,6 +179,26 @@ exports.generarPDF = async (req, res) => {
 
     const cortarLinea = (texto, max = ancho) => {
       const str = String(texto || '');
+      // Para el nombre del cliente, cortar por palabras (no por caracteres)
+      if (str.startsWith('Cliente:')) {
+        const palabras = str.split(' ');
+        const lineas = [];
+        let lineaActual = '';
+        for (const palabra of palabras) {
+          if ((lineaActual + ' ' + palabra).trim().length <= max) {
+            lineaActual = (lineaActual + ' ' + palabra).trim();
+          } else {
+            if (lineaActual) lineas.push(lineaActual);
+            lineaActual = palabra;
+          }
+        }
+        if (lineaActual) lineas.push(lineaActual);
+        return lineas;
+      }
+      // Para el resto, cortar por caracteres si es muy largo
+      if (str.startsWith('C (CEDULA)') || str.startsWith('CLL') || str.startsWith('RC ') || str.startsWith('Fecha:') || str.startsWith('Digitador:') || str.startsWith('Forma Pago:')) {
+        return [str];
+      }
       if (str.length <= max) return [str];
       const partes = [];
       for (let i = 0; i < str.length; i += max) {
@@ -193,7 +213,7 @@ exports.generarPDF = async (req, res) => {
     const escribir = (texto, opciones = {}) => {
       const partes = cortarLinea(texto);
       partes.forEach(parte => {
-        doc.text(parte, 4, y, { width: anchoPagina - 2, align: opciones.align || 'left', lineBreak: false });
+        doc.text(parte, 4, y, { width: anchoPagina - 8, align: opciones.align || 'left', lineBreak: false });
         y += 11;
       });
     };
