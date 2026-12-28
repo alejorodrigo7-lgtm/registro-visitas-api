@@ -6,6 +6,7 @@ import {
 import { Ionicons } from '@expo/vector-icons';
 import { Picker } from '@react-native-picker/picker';
 import api from '../services/api';
+import { generarPDFRecibo, compartirPDF } from '../services/reciboCajaPDF';
 
 const IngresoRecibo = ({ navigation }) => {
   const [loading, setLoading] = useState(false);
@@ -101,7 +102,7 @@ const IngresoRecibo = ({ navigation }) => {
     }
     setLoading(true);
     try {
-      await api.post('/recibos-caja', {
+      const response = await api.post('/recibos-caja', {
         numeroRC: Number(siguienteRC),
         clienteNombre: cliente.nombre,
         clienteCedula: cedula.trim(),
@@ -116,8 +117,28 @@ const IngresoRecibo = ({ navigation }) => {
         total,
         formaPago,
       });
-      Alert.alert('Recibo guardado', 'El recibo quedó en estado POR DIGITAR');
-      navigation.goBack();
+      Alert.alert(
+        'Recibo guardado',
+        'El recibo quedó en estado POR DIGITAR. ¿Deseas descargar el PDF?',
+        [
+          { text: 'No', style: 'cancel', onPress: () => navigation.goBack() },
+          {
+            text: 'Descargar PDF',
+            onPress: async () => {
+              try {
+                const reciboGuardado = response.data.data;
+                const uri = await generarPDFRecibo(reciboGuardado);
+                await compartirPDF(uri);
+                navigation.goBack();
+              } catch (pdfError) {
+                console.log('Error generando PDF:', pdfError);
+                Alert.alert('Error', 'No se pudo generar el PDF');
+                navigation.goBack();
+              }
+            },
+          },
+        ]
+      );
     } catch (e) {
       Alert.alert('Error', e.response?.data?.message || 'No se pudo guardar');
     } finally {
