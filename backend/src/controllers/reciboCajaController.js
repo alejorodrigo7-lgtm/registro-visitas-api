@@ -167,7 +167,7 @@ exports.generarPDF = async (req, res) => {
     // Usar Courier (monoespaciado) para alinear con padLinea
     doc.font('Courier-Bold').fontSize(9);
 
-    const ancho = 36;
+    const ancho = 34;
     const padLinea = (izq, der) => {
       const izqStr = String(izq || '');
       const derStr = String(der || '');
@@ -196,7 +196,7 @@ exports.generarPDF = async (req, res) => {
         return lineas;
       }
       // Para el resto, cortar por caracteres si es muy largo
-      if (str.startsWith('C (CEDULA)') || str.startsWith('CLL') || str.startsWith('RC ') || str.startsWith('Fecha:') || str.startsWith('Digitador:') || str.startsWith('Forma Pago:') || str.startsWith('TELECOMUNICACIONES') || str.startsWith('RUC.') || str.startsWith('C - QUITO') || str.startsWith('2591640')) {
+      if (str.startsWith('C (CEDULA)') || str.startsWith('CLL') || str.startsWith('RC ') || str.startsWith('Fecha:') || str.startsWith('Digitador:') || str.startsWith('Forma Pago:') || str.startsWith('TELECOMUNICACIONES') || str.startsWith('C - QUITO') || str.startsWith('2591640')) {
         return [str];
       }
       if (str.length <= max) return [str];
@@ -236,7 +236,7 @@ exports.generarPDF = async (req, res) => {
     escribir('Cliente: ' + (recibo.clienteNombre || ''));
     escribir('C (CEDULA): # ' + (recibo.clienteCedula || ''));
     escribir(recibo.clienteDireccion || '');
-    escribir(lineaGuiones());
+    escribir(lineaIguales());
     escribir(padLinea('Producto', 'Valor'));
     escribir(lineaGuiones());
 
