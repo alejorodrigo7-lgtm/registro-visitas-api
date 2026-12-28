@@ -2,7 +2,7 @@ const mongoose = require('mongoose');
 
 const productoReciboSchema = new mongoose.Schema({
   tipo: { type: String, enum: ['INTERNET', 'TELEVISION'], required: true },
-  codigo: { type: String, required: true },
+  codigo: { type: String, default: '' },
   valor: { type: Number, required: true, min: 0 },
 }, { _id: false });
 
