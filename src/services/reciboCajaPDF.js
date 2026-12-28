@@ -61,7 +61,7 @@ export async function generarPDFRecibo(recibo) {
       <head>
         <meta charset="utf-8" />
         <style>
-          @page { size: 302px auto; margin: 0; }
+          @page { size: 227pt auto; margin: 0; }
           body {
             font-family: 'Courier New', monospace;
             font-size: 11px;
@@ -69,7 +69,7 @@ export async function generarPDFRecibo(recibo) {
             margin: 0;
             padding: 4px;
             white-space: pre;
-            width: 302px;
+            width: 227pt;
           }
         </style>
       </head>
