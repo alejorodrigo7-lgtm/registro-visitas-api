@@ -148,25 +148,32 @@ const IngresoRecibo = ({ navigation }) => {
         />
 
         <Text style={styles.label}>Buscar cliente (nombre o código)</Text>
-        <TextInput
-          style={styles.input}
-          value={busquedaCliente}
-          onChangeText={buscarCliente}
-          placeholder="Escriba nombre o identificador..."
-        />
+        <View style={styles.busquedaRow}>
+          <TextInput
+            style={[styles.input, { flex: 1 }]}
+            value={busquedaCliente}
+            onChangeText={setBusquedaCliente}
+            placeholder="Escriba nombre o identificador..."
+          />
+          <TouchableOpacity style={styles.buscarBtn} onPress={() => buscarCliente(busquedaCliente)}>
+            <Ionicons name="search" size={20} color="#FFF" />
+          </TouchableOpacity>
+        </View>
         {buscandoCliente && <ActivityIndicator size="small" color="#6C5CE7" />}
         {resultadosCliente.length > 0 && (
           <View style={styles.resultadosBox}>
-            {resultadosCliente.map((c) => (
-              <TouchableOpacity
-                key={c._id}
-                style={styles.resultadoItem}
-                onPress={() => seleccionarCliente(c)}
-              >
-                <Text style={styles.resultadoNombre}>{c.nombre}</Text>
-                <Text style={styles.resultadoInfo}>{c.identificador} - {c.direccion}</Text>
-              </TouchableOpacity>
-            ))}
+            <ScrollView nestedScrollEnabled={true} style={{ maxHeight: 250 }}>
+              {resultadosCliente.map((c) => (
+                <TouchableOpacity
+                  key={c._id}
+                  style={styles.resultadoItem}
+                  onPress={() => seleccionarCliente(c)}
+                >
+                  <Text style={styles.resultadoNombre}>{c.nombre}</Text>
+                  <Text style={styles.resultadoInfo}>{c.identificador} - {c.direccion}</Text>
+                </TouchableOpacity>
+              ))}
+            </ScrollView>
           </View>
         )}
 
@@ -278,6 +285,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#00B894', padding: 14, borderRadius: 10, marginTop: 20,
   },
   guardarBtnText: { color: '#FFF', fontWeight: 'bold', marginLeft: 8, fontSize: 16 },
+  busquedaRow: {
+    flexDirection: 'row', alignItems: 'center', marginTop: 4,
+  },
+  buscarBtn: {
+    backgroundColor: '#6C5CE7', padding: 10, borderRadius: 8, marginLeft: 8,
+    justifyContent: 'center', alignItems: 'center',
+  },
   resultadosBox: {
     backgroundColor: '#FFF', borderWidth: 1, borderColor: '#DDD',
     borderRadius: 8, marginTop: 4, maxHeight: 200,
