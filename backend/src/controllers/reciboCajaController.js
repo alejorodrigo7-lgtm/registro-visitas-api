@@ -167,7 +167,7 @@ exports.generarPDF = async (req, res) => {
     // Usar Courier (monoespaciado) para alinear con padLinea
     doc.font('Courier').fontSize(8);
 
-    const ancho = 40;
+    const ancho = 42;
     const padLinea = (izq, der) => {
       const izqStr = String(izq || '');
       const derStr = String(der || '');
@@ -193,7 +193,7 @@ exports.generarPDF = async (req, res) => {
     const escribir = (texto, opciones = {}) => {
       const partes = cortarLinea(texto);
       partes.forEach(parte => {
-        doc.text(parte, 4, y, { width: anchoPagina - 8, align: opciones.align || 'left', lineBreak: false });
+        doc.text(parte, 4, y, { width: anchoPagina - 2, align: opciones.align || 'left', lineBreak: false });
         y += 11;
       });
     };
