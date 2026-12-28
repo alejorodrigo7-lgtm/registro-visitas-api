@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../services/api';
+import { descargarPDFRecibo } from '../services/reciboCajaPDF';
 
 const RecibosDigitados = ({ navigation }) => {
   const [recibos, setRecibos] = useState([]);
@@ -40,6 +41,10 @@ const RecibosDigitados = ({ navigation }) => {
       {item.digitadoPorNombre && (
         <Text style={styles.digitadoPor}>Digitado por: {item.digitadoPorNombre}</Text>
       )}
+      <TouchableOpacity style={styles.btnPDF} onPress={() => descargarPDFRecibo(item._id)}>
+        <Ionicons name="document-text" size={20} color="#FFF" />
+        <Text style={styles.btnDigitarText}>Descargar PDF</Text>
+      </TouchableOpacity>
     </View>
   );
 
@@ -89,6 +94,10 @@ const styles = StyleSheet.create({
   cedula: { fontSize: 12, color: '#636E72', marginTop: 2 },
   valor: { fontSize: 15, fontWeight: 'bold', color: '#00B894', marginTop: 4 },
   fecha: { fontSize: 12, color: '#636E72', marginTop: 2 },
+  btnPDF: {
+    flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#6C5CE7', padding: 10, borderRadius: 8, marginTop: 10,
+  },
   digitadoPor: { fontSize: 12, color: '#6C5CE7', marginTop: 4, fontStyle: 'italic' },
   empty: { textAlign: 'center', color: '#B2BEC3', marginTop: 50, fontSize: 15 },
 });

@@ -86,3 +86,28 @@ export async function compartirPDF(uri) {
     await Sharing.shareAsync(uri);
   }
 }
+
+
+import * as FileSystem from 'expo-file-system';
+import AsyncStorage from '@react-native-async-storage/async-storage';
+
+export async function descargarPDFRecibo(reciboId) {
+  try {
+    const token = await AsyncStorage.getItem('token');
+    const url = 'https://registro-visitas-api-v9tn.onrender.com/api/recibos-caja/' + reciboId + '/pdf';
+    const fileUri = FileSystem.documentDirectory + 'recibo-' + reciboId + '.pdf';
+
+    const downloadResumable = FileSystem.createDownloadResumable(
+      url,
+      fileUri,
+      { headers: { Authorization: 'Bearer ' + token } }
+    );
+
+    const result = await downloadResumable.downloadAsync();
+    if (result && result.uri) {
+      await compartirPDF(result.uri);
+    }
+  } catch (error) {
+    console.log('Error descargando PDF:', error);
+  }
+}

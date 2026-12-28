@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../services/api';
+import { descargarPDFRecibo } from '../services/reciboCajaPDF';
 
 const RecibosPorDigitar = ({ navigation }) => {
   const [recibos, setRecibos] = useState([]);
@@ -59,10 +60,16 @@ const RecibosPorDigitar = ({ navigation }) => {
       <Text style={styles.cedula}>Cédula: {item.clienteCedula}</Text>
       <Text style={styles.valor}>Total: $ {item.total?.toFixed(2) || '0.00'}</Text>
       <Text style={styles.fecha}>Fecha: {new Date(item.fecha).toLocaleDateString('es-ES')}</Text>
-      <TouchableOpacity style={styles.btnDigitar} onPress={() => digitar(item)}>
-        <Ionicons name="checkmark-circle" size={20} color="#FFF" />
-        <Text style={styles.btnDigitarText}>Digitar</Text>
-      </TouchableOpacity>
+      <View style={styles.botonesRow}>
+        <TouchableOpacity style={[styles.btnDigitar, { flex: 1, marginRight: 8 }]} onPress={() => digitar(item)}>
+          <Ionicons name="checkmark-circle" size={20} color="#FFF" />
+          <Text style={styles.btnDigitarText}>Digitar</Text>
+        </TouchableOpacity>
+        <TouchableOpacity style={[styles.btnDigitar, { flex: 1, backgroundColor: '#6C5CE7' }]} onPress={() => descargarPDFRecibo(item._id)}>
+          <Ionicons name="document-text" size={20} color="#FFF" />
+          <Text style={styles.btnDigitarText}>PDF</Text>
+        </TouchableOpacity>
+      </View>
     </View>
   );
 
@@ -112,6 +119,9 @@ const styles = StyleSheet.create({
   cedula: { fontSize: 12, color: '#636E72', marginTop: 2 },
   valor: { fontSize: 15, fontWeight: 'bold', color: '#00B894', marginTop: 4 },
   fecha: { fontSize: 12, color: '#636E72', marginTop: 2 },
+  botonesRow: {
+    flexDirection: 'row', marginTop: 10,
+  },
   btnDigitar: {
     flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
     backgroundColor: '#00B894', padding: 10, borderRadius: 8, marginTop: 10,
