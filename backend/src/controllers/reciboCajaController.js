@@ -240,10 +240,7 @@ exports.generarPDF = async (req, res) => {
 
     const ancho = 32;
     const padLinea = (izq, der) => {
-      const izqStr = String(izq || '');
-      const derStr = String(der || '');
-      const espacios = Math.max(1, ancho - izqStr.length - derStr.length);
-      return izqStr + ' '.repeat(espacios) + derStr;
+      return { izq: String(izq || ''), der: String(der || '') };
     };
     const lineaGuiones = () => '-'.repeat(ancho);
     const lineaIguales = () => '='.repeat(ancho);
@@ -282,6 +279,13 @@ exports.generarPDF = async (req, res) => {
 
     let y = 8;
     const escribir = (texto, opciones = {}) => {
+      // Si es un objeto { izq, der } (padLinea), dibujar izq a la izquierda y der a la derecha
+      if (texto && typeof texto === 'object' && 'izq' in texto && 'der' in texto) {
+        doc.text(texto.izq, 4, y, { width: anchoPagina - 8, align: 'left', lineBreak: false });
+        doc.text(texto.der, 4, y, { width: anchoPagina - 8, align: 'right', lineBreak: false });
+        y += 16;
+        return;
+      }
       const partes = cortarLinea(texto);
       partes.forEach(parte => {
         const align = opciones.align || 'left';
