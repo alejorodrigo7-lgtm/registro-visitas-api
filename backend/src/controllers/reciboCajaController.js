@@ -283,7 +283,7 @@ exports.generarPDF = async (req, res) => {
       if (texto && typeof texto === 'object' && 'izq' in texto && 'der' in texto) {
         doc.text(texto.izq, 4, y, { width: anchoPagina - 8, align: 'left', lineBreak: false });
         doc.text(texto.der, 4, y, { width: anchoPagina - 8, align: 'right', lineBreak: false });
-        y += 20;
+        y += 24;
         return;
       }
       const partes = cortarLinea(texto);
