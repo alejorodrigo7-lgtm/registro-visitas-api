@@ -37,30 +37,32 @@ export const AuthProvider = ({ children }) => {
         
         setUser(userData);
 
-        // Verificar si el creador tiene transferencias denegadas pendientes
-        try {
-          const countResp = await api.get('/transferencias/mis-denegadas-count');
-          const total = countResp.data?.total || 0;
-          if (total > 0) {
-            Alert.alert(
-              'Transferencias denegadas',
-              `Tienes ${total} transferencia${total !== 1 ? 's' : ''} denegada${total !== 1 ? 's' : ''} por resolver`,
-              [
-                { text: 'Después', style: 'cancel' },
-                {
-                  text: 'Ver ahora',
-                  onPress: () => {
-                    if (navigationRef.isReady()) {
-                      navigationRef.navigate('TransferenciasDenegadas');
-                    }
+        // Verificar transferencias denegadas pendientes SOLO para Admin/Jefe/Coordinador
+        if (userData.rol === 'Admin' || userData.rol === 'Jefe' || userData.rol === 'Coordinador') {
+          try {
+            const countResp = await api.get('/transferencias/mis-denegadas-count');
+            const total = countResp.data?.total || 0;
+            if (total > 0) {
+              Alert.alert(
+                'Transferencias denegadas',
+                `Tienes ${total} transferencia${total !== 1 ? 's' : ''} denegada${total !== 1 ? 's' : ''} por resolver`,
+                [
+                  { text: 'Después', style: 'cancel' },
+                  {
+                    text: 'Ver ahora',
+                    onPress: () => {
+                      if (navigationRef.isReady()) {
+                        navigationRef.navigate('TransferenciasDenegadas');
+                      }
+                    },
                   },
-                },
-              ],
-              { cancelable: true }
-            );
+                ],
+                { cancelable: true }
+              );
+            }
+          } catch (countError) {
+            console.log('No se pudo obtener conteo de denegadas:', countError.message);
           }
-        } catch (countError) {
-          console.log('No se pudo obtener conteo de denegadas:', countError.message);
         }
 
         return { success: true, user: userData };

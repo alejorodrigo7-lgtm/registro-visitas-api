@@ -220,6 +220,9 @@ const MenuPrincipal = ({ navigation }) => {
   };
 
   const isAdmin = user?.rol === 'Admin';
+  const isCoordinador = user?.rol === 'Coordinador';
+  const isJefe = user?.rol === 'Jefe';
+  const isTecnico = user?.rol === 'Tecnico';
   const isAdminOrJefe = ['Admin', 'Jefe'].includes(user?.rol);
 
   const toggleTheme = () => {
