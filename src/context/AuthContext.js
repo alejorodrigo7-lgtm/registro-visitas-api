@@ -55,7 +55,8 @@ export const AuthProvider = ({ children }) => {
                     }
                   },
                 },
-              ]
+              ],
+              { cancelable: true }
             );
           }
         } catch (countError) {
