@@ -29,8 +29,14 @@ const RecibosCajaMenu = ({ navigation }) => {
       show: isAdmin || isJefe,
     },
     {
+      id: 'RecaudoInformacion',
+      label: 'Recaudo Información',
+      icon: 'cash-outline',
+      show: isAdmin || isJefe,
+    },
+    {
       id: 'RevisionRecibos',
-      label: 'Revisión de Servicios',
+      label: 'Revisión de Recibos',
       icon: 'document-text-outline',
       show: isAdmin || isJefe || isCoordinador,
     },

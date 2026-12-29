@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert } from 'react-native';
+import { View, Text, FlatList, TouchableOpacity, StyleSheet, SafeAreaView, ActivityIndicator, Alert, TextInput } from 'react-native';
 import { Ionicons } from '@expo/vector-icons';
 import api from '../services/api';
 import { descargarPDFRecibo } from '../services/reciboCajaPDF';
@@ -7,6 +7,9 @@ import { descargarPDFRecibo } from '../services/reciboCajaPDF';
 const RevisionRecibos = ({ navigation }) => {
   const [recibos, setRecibos] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [search, setSearch] = useState('');
+  const [fechaInicio, setFechaInicio] = useState('');
+  const [fechaFin, setFechaFin] = useState('');
 
   useEffect(() => {
     cargarRecibos();
@@ -17,13 +20,26 @@ const RevisionRecibos = ({ navigation }) => {
   const cargarRecibos = async () => {
     setLoading(true);
     try {
-      const resp = await api.get('/recibos-caja');
+      const params = {};
+      if (search.trim()) params.search = search.trim();
+      if (fechaInicio.trim()) params.fechaInicio = fechaInicio.trim();
+      if (fechaFin.trim()) params.fechaFin = fechaFin.trim();
+      const queryString = Object.keys(params).map(k => k + '=' + encodeURIComponent(params[k])).join('&');
+      const url = '/recibos-caja' + (queryString ? '?' + queryString : '');
+      const resp = await api.get(url);
       setRecibos(resp.data.data || []);
     } catch (e) {
       Alert.alert('Error', 'No se pudieron cargar los recibos');
     } finally {
       setLoading(false);
     }
+  };
+
+  const limpiarFiltros = () => {
+    setSearch('');
+    setFechaInicio('');
+    setFechaFin('');
+    cargarRecibos();
   };
 
   const renderItem = ({ item }) => (
@@ -62,11 +78,48 @@ const RevisionRecibos = ({ navigation }) => {
         <TouchableOpacity onPress={() => navigation.goBack()}>
           <Ionicons name="arrow-back" size={24} color="#FFF" />
         </TouchableOpacity>
-        <Text style={styles.title}>Revisión de Servicios</Text>
+        <Text style={styles.title}>Revisión de Recibos</Text>
         <TouchableOpacity onPress={cargarRecibos}>
           <Ionicons name="refresh" size={24} color="#FFF" />
         </TouchableOpacity>
       </View>
+
+      <View style={styles.filtrosContainer}>
+        <TextInput
+          style={styles.input}
+          value={search}
+          onChangeText={setSearch}
+          placeholder="Buscar por nombre, cédula o RC..."
+          placeholderTextColor="#B2BEC3"
+        />
+        <View style={styles.fechasRow}>
+          <TextInput
+            style={[styles.input, { flex: 1, marginRight: 8 }]}
+            value={fechaInicio}
+            onChangeText={setFechaInicio}
+            placeholder="Desde (YYYY-MM-DD)"
+            placeholderTextColor="#B2BEC3"
+          />
+          <TextInput
+            style={[styles.input, { flex: 1 }]}
+            value={fechaFin}
+            onChangeText={setFechaFin}
+            placeholder="Hasta (YYYY-MM-DD)"
+            placeholderTextColor="#B2BEC3"
+          />
+        </View>
+        <View style={styles.botonesRow}>
+          <TouchableOpacity style={styles.btnBuscar} onPress={cargarRecibos}>
+            <Ionicons name="search" size={18} color="#FFF" />
+            <Text style={styles.btnText}>Buscar</Text>
+          </TouchableOpacity>
+          <TouchableOpacity style={styles.btnLimpiar} onPress={limpiarFiltros}>
+            <Ionicons name="close-circle" size={18} color="#FFF" />
+            <Text style={styles.btnText}>Limpiar</Text>
+          </TouchableOpacity>
+        </View>
+      </View>
+
       <FlatList
         data={recibos}
         keyExtractor={(item) => item._id}
@@ -85,6 +138,24 @@ const styles = StyleSheet.create({
     backgroundColor: '#6C5CE7', padding: 16,
   },
   title: { fontSize: 18, fontWeight: 'bold', color: '#FFF' },
+  filtrosContainer: {
+    backgroundColor: '#FFF', padding: 12, borderBottomWidth: 1, borderBottomColor: '#F0F0F0',
+  },
+  input: {
+    borderWidth: 1, borderColor: '#DDD', borderRadius: 8, padding: 10,
+    fontSize: 14, backgroundColor: '#F5F6FA', marginBottom: 8,
+  },
+  fechasRow: { flexDirection: 'row' },
+  botonesRow: { flexDirection: 'row', marginTop: 4 },
+  btnBuscar: {
+    flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#00B894', padding: 10, borderRadius: 8, marginRight: 8,
+  },
+  btnLimpiar: {
+    flex: 1, flexDirection: 'row', justifyContent: 'center', alignItems: 'center',
+    backgroundColor: '#E17055', padding: 10, borderRadius: 8,
+  },
+  btnText: { color: '#FFF', fontWeight: 'bold', marginLeft: 6 },
   card: { backgroundColor: '#FFF', padding: 14, borderRadius: 10, marginBottom: 10, elevation: 2 },
   cardHeader: { flexDirection: 'row', justifyContent: 'space-between', marginBottom: 6 },
   numero: { fontSize: 15, fontWeight: 'bold', color: '#2D3436' },
