@@ -20,6 +20,12 @@ router.get('/', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.
 // Obtener un recibo
 router.get('/:id/pdf', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.generarPDF);
 router.get('/recaudo', authorize('Admin', 'Jefe'), reciboCajaController.getRecaudo);
+router.post('/recaudo/transferir', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.transferirRecaudo);
+router.post('/recaudo/depositar', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.depositarRecaudo);
+router.get('/recaudo/transferencias-pendientes', authorize('Admin', 'Jefe'), reciboCajaController.getTransferenciasPendientes);
+router.put('/recaudo/transferencias/:id/aceptar', authorize('Admin', 'Jefe'), reciboCajaController.aceptarTransferencia);
+router.put('/recaudo/transferencias/:id/rechazar', authorize('Admin', 'Jefe'), reciboCajaController.rechazarTransferencia);
+router.get('/recaudo/recepcion', authorize('Admin', 'Jefe'), reciboCajaController.getRecepcionRecaudo);
 router.get('/:id', authorize('Admin', 'Jefe', 'Coordinador'), reciboCajaController.getRecibo);
 
 // Digitar recibo (Admin, Jefe)

@@ -411,3 +411,161 @@ exports.getRecaudo = async (req, res) => {
     res.status(500).json({ success: false, message: error.message });
   }
 };
+
+
+// ============================================
+// TRANSFERIR RECAUDO A ALEJANDRO ABRIL
+// ============================================
+exports.transferirRecaudo = async (req, res) => {
+  try {
+    const { usuarioOrigenId, usuarioOrigenNombre, monto, fecha } = req.body;
+    if (!usuarioOrigenId || !monto) {
+      return res.status(400).json({ success: false, message: 'Faltan datos' });
+    }
+
+    // Buscar a Alejandro Abril por email
+    const User = require('../models/User');
+    const destino = await User.findOne({ email: 'alejorodrigo7@gmail.com' });
+    if (!destino) {
+      return res.status(404).json({ success: false, message: 'Usuario destino no encontrado' });
+    }
+
+    const TransferenciaRecaudo = require('../models/TransferenciaRecaudo');
+    const now = new Date();
+    const ecuadorDate = new Date(now.getTime() - 5 * 60 * 60 * 1000);
+
+    const transferencia = await TransferenciaRecaudo.create({
+      usuarioOrigen: usuarioOrigenId,
+      usuarioOrigenNombre: usuarioOrigenNombre,
+      usuarioDestino: destino._id,
+      usuarioDestinoNombre: destino.nombre || 'Alejandro Abril',
+      monto: Number(monto),
+      tipo: 'TRANSFERENCIA',
+      estado: 'PENDIENTE',
+      fecha: new Date(fecha + 'T12:00:00.000-05:00'),
+      fechaDigitado: ecuadorDate.toISOString().split('T')[0],
+      creadoPor: req.user._id,
+    });
+
+    res.status(201).json({ success: true, message: 'Transferencia creada', data: transferencia });
+  } catch (error) {
+    console.error('Error transferirRecaudo:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ============================================
+// DEPOSITAR RECAUDO
+// ============================================
+exports.depositarRecaudo = async (req, res) => {
+  try {
+    const { usuarioOrigenId, usuarioOrigenNombre, monto, fecha, valor, numeroDeposito, cuenta } = req.body;
+    if (!usuarioOrigenId || !monto || !numeroDeposito || !cuenta) {
+      return res.status(400).json({ success: false, message: 'Faltan datos' });
+    }
+
+    const TransferenciaRecaudo = require('../models/TransferenciaRecaudo');
+    const now = new Date();
+    const ecuadorDate = new Date(now.getTime() - 5 * 60 * 60 * 1000);
+
+    const deposito = await TransferenciaRecaudo.create({
+      usuarioOrigen: usuarioOrigenId,
+      usuarioOrigenNombre: usuarioOrigenNombre,
+      monto: Number(monto),
+      tipo: 'DEPOSITO',
+      estado: 'ACEPTADO',
+      datosDeposito: {
+        valor: Number(valor) || Number(monto),
+        numeroDeposito,
+        cuenta,
+      },
+      fecha: new Date(fecha + 'T12:00:00.000-05:00'),
+      fechaDigitado: ecuadorDate.toISOString().split('T')[0],
+      creadoPor: req.user._id,
+      aceptadoPor: req.user._id,
+      fechaAceptacion: new Date(),
+    });
+
+    res.status(201).json({ success: true, message: 'Depósito registrado', data: deposito });
+  } catch (error) {
+    console.error('Error depositarRecaudo:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ============================================
+// TRANSFERENCIAS PENDIENTES (para Alejandro)
+// ============================================
+exports.getTransferenciasPendientes = async (req, res) => {
+  try {
+    const TransferenciaRecaudo = require('../models/TransferenciaRecaudo');
+    const pendientes = await TransferenciaRecaudo.find({
+      estado: 'PENDIENTE',
+      tipo: 'TRANSFERENCIA',
+    }).sort({ createdAt: -1 }).lean();
+    res.json({ success: true, count: pendientes.length, data: pendientes });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ============================================
+// ACEPTAR TRANSFERENCIA
+// ============================================
+exports.aceptarTransferencia = async (req, res) => {
+  try {
+    const TransferenciaRecaudo = require('../models/TransferenciaRecaudo');
+    const t = await TransferenciaRecaudo.findById(req.params.id);
+    if (!t) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
+    if (t.estado !== 'PENDIENTE') return res.status(400).json({ success: false, message: 'No está pendiente' });
+
+    t.estado = 'ACEPTADO';
+    t.aceptadoPor = req.user._id;
+    t.fechaAceptacion = new Date();
+    await t.save();
+
+    res.json({ success: true, message: 'Transferencia aceptada', data: t });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ============================================
+// RECHAZAR TRANSFERENCIA
+// ============================================
+exports.rechazarTransferencia = async (req, res) => {
+  try {
+    const TransferenciaRecaudo = require('../models/TransferenciaRecaudo');
+    const t = await TransferenciaRecaudo.findById(req.params.id);
+    if (!t) return res.status(404).json({ success: false, message: 'Transferencia no encontrada' });
+    if (t.estado !== 'PENDIENTE') return res.status(400).json({ success: false, message: 'No está pendiente' });
+
+    t.estado = 'RECHAZADO';
+    t.aceptadoPor = req.user._id;
+    t.fechaAceptacion = new Date();
+    await t.save();
+
+    res.json({ success: true, message: 'Transferencia rechazada', data: t });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+// ============================================
+// RECEPCIÓN DE RECAUDO (todos los recibidos, con filtro de fecha)
+// ============================================
+exports.getRecepcionRecaudo = async (req, res) => {
+  try {
+    const { fecha } = req.query;
+    const TransferenciaRecaudo = require('../models/TransferenciaRecaudo');
+    const query = { estado: 'ACEPTADO' };
+    if (fecha) {
+      query.fechaDigitado = fecha.trim();
+    }
+    const recibidos = await TransferenciaRecaudo.find(query).sort({ createdAt: -1 }).lean();
+    const totalGeneral = recibidos.reduce((acc, r) => acc + Number(r.monto || 0), 0);
+    res.json({ success: true, count: recibidos.length, totalGeneral, data: recibidos });
+  } catch (error) {
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
