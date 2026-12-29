@@ -283,7 +283,7 @@ exports.generarPDF = async (req, res) => {
       if (texto && typeof texto === 'object' && 'izq' in texto && 'der' in texto) {
         doc.text(texto.izq, 4, y, { width: anchoPagina - 8, align: 'left', lineBreak: false });
         doc.text(texto.der, 4, y, { width: anchoPagina - 8, align: 'right', lineBreak: false });
-        y += 16;
+        y += 14;
         return;
       }
       const partes = cortarLinea(texto);
@@ -313,8 +313,6 @@ exports.generarPDF = async (req, res) => {
     escribir(recibo.clienteDireccion || '');
     escribir(lineaIguales());
     escribir(padLinea('Producto', 'Valor'));
-    escribir('');
-    escribir(lineaGuiones());
 
     (recibo.productos || []).forEach(p => {
       const nombre = p.tipo === 'TELEVISION' ? 'TELEVISION' : 'INTERNET';
@@ -328,7 +326,6 @@ exports.generarPDF = async (req, res) => {
     escribir(padLinea('TOTAL A PAGAR:', '$ ' + Number(recibo.total || 0).toFixed(2)));
     escribir(lineaGuiones());
     escribir('Forma Pago: ' + (recibo.formaPago || 'EFECTIVO COBRADOR'));
-    escribir('');
     escribir(lineaGuiones());
     escribir('Digitador: ' + (recibo.digitadorNombre || ''));
     escribir(lineaGuiones());
