@@ -62,6 +62,7 @@ import RecibosPorDigitar from './src/screens/RecibosPorDigitar';
 import RecibosDigitados from './src/screens/RecibosDigitados';
 import RevisionRecibos from './src/screens/RevisionRecibos';
 import RecaudoInformacion from './src/screens/RecaudoInformacion';
+import RecepcionRecaudo from './src/screens/RecepcionRecaudo';
 import RevisionResoluciones from './src/screens/RevisionResoluciones';
 
 // Servicios
@@ -184,6 +185,7 @@ const ThemedNavigation = () => {
             RecibosDigitados: 'RecibosDigitados',
             RevisionRecibos: 'RevisionRecibos',
             RecaudoInformacion: 'RecaudoInformacion',
+            RecepcionRecaudo: 'RecepcionRecaudo',
             PedirAusenciaScreen: 'PedirAusenciaScreen',
             SolicitarReciboMenu: 'SolicitarReciboMenu',
             DescargarRecibo: 'DescargarRecibo',
@@ -262,6 +264,7 @@ const ThemedNavigation = () => {
         <Stack.Screen name="RecibosDigitados" component={RecibosDigitados} options={{ title: 'Recibos Digitados' }} />
         <Stack.Screen name="RevisionRecibos" component={RevisionRecibos} options={{ title: 'Revisión de Recibos' }} />
         <Stack.Screen name="RecaudoInformacion" component={RecaudoInformacion} options={{ title: 'Recaudo Información' }} />
+        <Stack.Screen name="RecepcionRecaudo" component={RecepcionRecaudo} options={{ title: 'Recepción de Recaudo' }} />
         <Stack.Screen name="RevisionResoluciones" component={RevisionResoluciones} options={{ title: 'Revisión Resoluciones' }} />
 
         <Stack.Screen name="ServiciosMenu" component={ServiciosMenu} options={{ title: 'Servicios' }} />
