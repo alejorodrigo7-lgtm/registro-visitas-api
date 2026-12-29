@@ -148,9 +148,33 @@ exports.crearRecibo = async (req, res) => {
 // ============================================
 exports.getRecibos = async (req, res) => {
   try {
-    const { estado } = req.query;
+    const { estado, search, fechaInicio, fechaFin } = req.query;
     const query = {};
     if (estado) query.estado = estado;
+
+    // Filtro por búsqueda (nombre, cédula o número RC)
+    if (search && search.trim()) {
+      const texto = search.trim();
+      const regex = new RegExp(texto, 'i');
+      query.$or = [
+        { clienteNombre: regex },
+        { clienteCedula: regex },
+        { numeroRC: Number(texto) || -1 },
+      ];
+    }
+
+    // Filtro por fecha (rango)
+    if (fechaInicio || fechaFin) {
+      query.fecha = {};
+      if (fechaInicio) {
+        const inicio = new Date(fechaInicio + 'T00:00:00.000-05:00');
+        query.fecha.$gte = inicio;
+      }
+      if (fechaFin) {
+        const fin = new Date(fechaFin + 'T23:59:59.999-05:00');
+        query.fecha.$lte = fin;
+      }
+    }
 
     const recibos = await ReciboImpresion.find(query)
       .sort({ createdAt: -1 })
@@ -194,7 +218,10 @@ exports.digitarRecibo = async (req, res) => {
     recibo.estado = 'DIGITADO';
     recibo.digitadoPor = req.user._id;
     recibo.digitadoPorNombre = req.user.nombre || req.user.email;
-    recibo.fechaDigitado = new Date();
+    // Guardar fechaDigitado como string YYYY-MM-DD en zona horaria de Ecuador
+    const now = new Date();
+    const ecuadorDate = new Date(now.getTime() - 5 * 60 * 60 * 1000);
+    recibo.fechaDigitado = ecuadorDate.toISOString().split('T')[0];
     await recibo.save();
 
     // Notificar al creador (campanita + push)
@@ -334,6 +361,51 @@ exports.generarPDF = async (req, res) => {
     doc.end();
   } catch (error) {
     console.error('Error generarPDF:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+};
+
+
+// ============================================
+// RECAUDO POR FECHA (agrupado por digitador)
+// ============================================
+exports.getRecaudo = async (req, res) => {
+  try {
+    const { fecha } = req.query;
+    if (!fecha) {
+      return res.status(400).json({ success: false, message: 'Fecha requerida' });
+    }
+
+    // Filtrar por fechaDigitado (string YYYY-MM-DD en zona horaria de Ecuador)
+    // o por Date (para recibos antiguos)
+    const inicio = new Date(fecha + 'T00:00:00.000-05:00');
+    const fin = new Date(fecha + 'T23:59:59.999-05:00');
+
+    const recibos = await ReciboImpresion.find({
+      $or: [
+        { fechaDigitado: fecha.trim() },
+        { fechaDigitado: { $gte: inicio, $lte: fin } },
+      ],
+      estado: 'DIGITADO',
+    }).lean();
+
+    // Agrupar por digitador
+    const agrupado = {};
+    recibos.forEach(r => {
+      const key = r.digitadoPorNombre || r.digitadorNombre || 'Sin nombre';
+      if (!agrupado[key]) {
+        agrupado[key] = { nombre: key, total: 0, cantidad: 0 };
+      }
+      agrupado[key].total += Number(r.total || 0);
+      agrupado[key].cantidad += 1;
+    });
+
+    const data = Object.values(agrupado).sort((a, b) => b.total - a.total);
+    const totalGeneral = data.reduce((acc, d) => acc + d.total, 0);
+
+    res.json({ success: true, data, totalGeneral, cantidadRecibos: recibos.length });
+  } catch (error) {
+    console.error('Error getRecaudo:', error);
     res.status(500).json({ success: false, message: error.message });
   }
 };
