@@ -264,7 +264,7 @@ exports.generarPDF = async (req, res) => {
         return lineas;
       }
       // Para el resto, cortar por caracteres si es muy largo
-      if (str.startsWith('C (CEDULA)') || str.startsWith('CLL') || str.startsWith('RC ') || str.startsWith('Fecha:') || str.startsWith('Digitador:') || str.startsWith('Forma Pago:') || str.startsWith('TELECOMUNICACIONES') || str.startsWith('C - QUITO') || str.startsWith('2591640')) {
+      if (str.startsWith('C (CEDULA)') || str.startsWith('RC ') || str.startsWith('Fecha:') || str.startsWith('Digitador:') || str.startsWith('Forma Pago:') || str.startsWith('TELECOMUNICACIONES') || str.startsWith('C - QUITO') || str.startsWith('2591640')) {
         return [str];
       }
       if (str.length <= max) return [str];
