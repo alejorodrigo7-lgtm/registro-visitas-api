@@ -381,12 +381,14 @@ exports.getRecaudo = async (req, res) => {
     const inicio = new Date(fecha + 'T00:00:00.000-05:00');
     const fin = new Date(fecha + 'T23:59:59.999-05:00');
 
+    // Sin filtro de estado: mostrar todos los recibos ingresados/creados/digitados ese día
     const recibos = await ReciboImpresion.find({
       $or: [
         { fechaDigitado: fecha.trim() },
         { fechaDigitado: { $gte: inicio, $lte: fin } },
+        { createdAt: { $gte: inicio, $lte: fin } },
+        { fecha: { $gte: inicio, $lte: fin } },
       ],
-      estado: 'DIGITADO',
     }).lean();
 
     // Agrupar por digitador
