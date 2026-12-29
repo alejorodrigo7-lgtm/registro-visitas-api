@@ -312,8 +312,6 @@ exports.generarPDF = async (req, res) => {
     escribir('C (CEDULA): # ' + (recibo.clienteCedula || ''));
     escribir(recibo.clienteDireccion || '');
     escribir(lineaIguales());
-    escribir('');
-    escribir(lineaIguales());
     escribir(padLinea('Producto', 'Valor'));
 
     (recibo.productos || []).forEach(p => {
