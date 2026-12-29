@@ -292,7 +292,7 @@ exports.generarPDF = async (req, res) => {
         const x = align === 'center' ? 0 : 4;
         const width = align === 'center' ? anchoPagina : anchoPagina - 8;
         doc.text(parte, x, y, { width, align, lineBreak: false });
-        y += 14;
+        y += 16;
       });
     };
 
