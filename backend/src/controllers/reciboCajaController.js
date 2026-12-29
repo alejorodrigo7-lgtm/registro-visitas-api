@@ -314,7 +314,6 @@ exports.generarPDF = async (req, res) => {
     escribir(lineaIguales());
     escribir('');
     escribir(lineaIguales());
-    escribir('');
     escribir(padLinea('Producto', 'Valor'));
 
     (recibo.productos || []).forEach(p => {
