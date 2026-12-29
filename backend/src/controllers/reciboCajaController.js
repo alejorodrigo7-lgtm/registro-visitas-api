@@ -288,7 +288,7 @@ exports.generarPDF = async (req, res) => {
         const x = align === 'center' ? 0 : 4;
         const width = align === 'center' ? anchoPagina : anchoPagina - 8;
         doc.text(parte, x, y, { width, align, lineBreak: false });
-        y += 12;
+        y += 14;
       });
     };
 
@@ -309,6 +309,7 @@ exports.generarPDF = async (req, res) => {
     escribir(recibo.clienteDireccion || '');
     escribir(lineaIguales());
     escribir(padLinea('Producto', 'Valor'));
+    escribir('');
     escribir(lineaGuiones());
 
     (recibo.productos || []).forEach(p => {
@@ -323,6 +324,7 @@ exports.generarPDF = async (req, res) => {
     escribir(padLinea('TOTAL A PAGAR:', '$ ' + Number(recibo.total || 0).toFixed(2)));
     escribir(lineaGuiones());
     escribir('Forma Pago: ' + (recibo.formaPago || 'EFECTIVO COBRADOR'));
+    escribir('');
     escribir(lineaGuiones());
     escribir('Digitador: ' + (recibo.digitadorNombre || ''));
     escribir(lineaGuiones());
